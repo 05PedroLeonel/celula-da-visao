@@ -1,5 +1,6 @@
 // Senha de líder com limite de tentativas (5 por minuto neste aparelho).
-// Usada no "Sou líder" de dentro da sala, no "Sou líder" da página inicial e no "Criar sala".
+// Usada no "Sou líder" de dentro da sala (tela de entrada, barra do membro e perfil),
+// no "Sou líder" da página inicial e no "Criar sala".
 // O estado fica no hook (no componente de fora), porque o modal se remonta quando treme.
 import { LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -9,7 +10,8 @@ import { tocar, vibrar } from "./efeitos";
 const MAX_TENTATIVAS = 5;
 const JANELA = 60_000;
 
-export type ResultadoSenha = "ok" | "senha" | "sem-config" | "geral";
+/** "pessoal" = é uma senha pessoal de líder, mas aqui vale outra (a senha de líder da sala). */
+export type ResultadoSenha = "ok" | "senha" | "sem-config" | "geral" | "pessoal";
 
 function tentativasRecentes(): number[] {
   return (A.ler<number[]>("tentativas") ?? []).filter((t) => typeof t === "number" && t > Date.now() - JANELA);
@@ -31,12 +33,15 @@ export function useSenhaLider({
   aoAcertar,
   semConfig = "A célula ainda está carregando. Confira a internet e tente de novo em alguns segundos.",
   geral = "Essa é a senha geral de líder: ela só cria salas temporárias (em Criar sala, na página inicial). Para abrir este painel, use a sua senha pessoal.",
+  pessoal = "Essa é a sua senha pessoal de líder, mas aqui ela não serve. Use a senha de líder desta sala.",
 }: {
   conferir: (senha: string) => Promise<ResultadoSenha>;
   aoAcertar?: (senha: string) => void;
   semConfig?: string;
   /** mensagem quando a senha é a geral e ela não serve para esta ação */
   geral?: string;
+  /** mensagem quando a senha é pessoal de líder, mas aqui vale a senha de líder da sala */
+  pessoal?: string;
 }): EstadoSenha {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
@@ -87,8 +92,9 @@ export function useSenhaLider({
       setErro(semConfig);
       return;
     }
-    if (r === "geral") {
-      setErro(geral);
+    // Senha certa, mas de outro tipo: explica qual usar (não conta como tentativa errada).
+    if (r === "geral" || r === "pessoal") {
+      setErro(r === "geral" ? geral : pessoal);
       setSenha("");
       return;
     }

@@ -28,6 +28,10 @@ const MEMBRO: Item[] = [
           <strong>Pontos (ao lado do personagem):</strong> quantos pontos você já fez.
         </li>
         <li>
+          <strong>Sou líder (no alto, ao lado dos pontos, e também no seu perfil):</strong> para os líderes da sala abrirem
+          o painel do líder com a senha de líder.
+        </li>
+        <li>
           <strong>Ver o placar:</strong> aparece na programação quando o líder libera.
         </li>
         <li>
@@ -71,6 +75,10 @@ const MEMBRO: Item[] = [
   {
     p: "Quem vê as minhas respostas?",
     r: "Só você e os líderes. Os outros membros veem o seu nome, a cor, a foto, em quais temas você se inscreveu e os pontos (quando o líder mostra o placar).",
+  },
+  {
+    p: "Sou líder e entrei como membro. Como abro o painel?",
+    r: "Toque em “Sou líder” (no alto da tela, ao lado dos pontos, ou no seu perfil) e digite a senha de líder desta sala, a que quem criou a sala passou. O painel abre na hora e o seu personagem de membro continua guardado neste celular. Vários líderes podem usar o painel ao mesmo tempo.",
   },
 ];
 
@@ -126,7 +134,7 @@ const LIDER: Item[] = [
   },
   {
     p: "Mais de um líder pode usar o painel?",
-    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Cada líder pode ter a própria senha: em Ajustes, use “Adicionar outra senha”.",
+    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Para chamar outro líder, mande o link da sala e a senha de líder da sala: ele abre o link e toca em “Sou líder” (na tela de entrada ou, se já entrou como membro, no alto da tela ou no perfil). Cada líder também pode ter a própria senha: em Ajustes, use “Adicionar outra senha”.",
   },
   {
     p: "Quais são as senhas?",

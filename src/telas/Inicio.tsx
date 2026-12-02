@@ -6,8 +6,7 @@
 import { ArrowRight, Check, Hourglass, KeyRound, LoaderCircle, Lock, LockKeyhole, Plus, ShieldCheck, User, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as A from "../lib/armazenamento";
-import { abrirToken, criarGenese, normalizarSenha, type Celula } from "../lib/celula";
-import { conferirLider, type ResultadoLider } from "../lib/lideres";
+import { abrirToken, criarGenese, normalizarSenha } from "../lib/celula";
 import { Motor } from "../lib/motor";
 import {
   buscarSala,
@@ -28,7 +27,7 @@ import { CamposSala } from "../ui/camposSala";
 import { Confirmar, Modal } from "../ui/comum";
 import { tocar, vibrar } from "../ui/efeitos";
 import { Faixas, Marca } from "../ui/marca";
-import { celulaPadrao, irParaSala, relays } from "../ui/navegacao";
+import { celulaPadrao, conferirNaPadrao, irParaSala, relays } from "../ui/navegacao";
 import { CamposSenhaLider, useSenhaLider } from "../ui/senhaLider";
 import { Titulo } from "./Entrada";
 import { Sobre } from "./Sobre";
@@ -37,14 +36,6 @@ const VAZIA: IdentidadeSala = { celula: "", setor: "", unidade: "" };
 /** Salas criadas com a senha geral duram 3 dias. */
 export const DURACAO_TEMPORARIA = 3 * 24 * 60 * 60 * 1000;
 type TipoCriador = "pessoal" | "geral";
-
-/** Confere a senha nos cofres da célula padrão (as senhas de líder do "Sou líder"). Não grava nada. */
-async function conferirNaPadrao(senha: string): Promise<{ celula: Celula | null; r: ResultadoLider }> {
-  const padrao = celulaPadrao();
-  if (!padrao) return { celula: null, r: { status: "sem-config" } };
-  const celula = await abrirToken(padrao.token);
-  return { celula, r: await conferirLider(celula, senha, relays(), document.baseURI) };
-}
 
 export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
   const padrao = celulaPadrao();

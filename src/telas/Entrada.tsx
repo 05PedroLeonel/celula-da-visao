@@ -1,5 +1,7 @@
 // Tela de entrada: o membro coloca o nome, escolhe a cor do personagem e, se quiser, uma foto.
-// Líderes entram por "Sou líder", com a senha de líder pessoal.
+// Líderes entram por "Sou líder" (aqui, na barra do membro ou no perfil): na célula padrão com a
+// senha pessoal; nas salas criadas, com a senha de líder da sala. Qualquer pessoa da sala que tenha
+// a senha abre o painel, mesmo quem já entrou como membro.
 import { Camera, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CORES_PERSONAGEM, estilo, Modal, Personagem, useAvisar } from "../ui/comum";
@@ -7,8 +9,8 @@ import { useMotor, useSala, useVersao } from "../ui/contexto";
 import { tocar } from "../ui/efeitos";
 import { Faixas, Marca, StatusConexao } from "../ui/marca";
 import { comprimirImagem } from "../ui/imagem";
-import { irParaInicio } from "../ui/navegacao";
-import { CamposSenhaLider, useSenhaLider } from "../ui/senhaLider";
+import { conferirNaPadrao, ehCelulaPadrao, irParaInicio } from "../ui/navegacao";
+import { CamposSenhaLider, useSenhaLider, type ResultadoSenha } from "../ui/senhaLider";
 import { Sobre } from "./Sobre";
 
 export function Titulo() {
@@ -42,7 +44,7 @@ export function Entrada() {
           {detalhe && <span>{detalhe}</span>}
         </div>
         {passo === "criar" ? (
-          <CriarJogador recuperar={() => setPasso("recuperar")} />
+          <CriarJogador recuperar={() => setPasso("recuperar")} souLider={() => setSenhaAberta(true)} />
         ) : (
           <Recuperar voltar={() => setPasso("criar")} />
         )}
@@ -62,11 +64,40 @@ export function Entrada() {
   );
 }
 
+/**
+ * "Sou líder" de dentro da sala: quem tem a senha abre o painel deste aparelho, seja quem for
+ * (inclusive quem já entrou como membro: o personagem continua guardado).
+ */
 export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => void }) {
   const m = useMotor();
   useVersao();
   const pronta = m.temConfiguracao();
-  const s = useSenhaLider({ conferir: (senha) => m.entrarComoLider(senha), aoAcertar: aoFechar });
+  const padrao = ehCelulaPadrao(m.celula.token);
+  const s = useSenhaLider({
+    conferir: async (senha): Promise<ResultadoSenha> => {
+      const r = await m.entrarComoLider(senha);
+      if (r !== "senha" || padrao) return r;
+      // Numa sala criada, a senha pessoal e a geral (as da página inicial) não abrem o painel.
+      // Se a pessoa digitou uma delas, avisa qual é a senha certa, em vez de só "não confere".
+      try {
+        const { r: naPadrao } = await conferirNaPadrao(senha);
+        if (naPadrao.status === "ok") return "pessoal";
+        if (naPadrao.status === "geral") return "geral";
+      } catch {
+        /* sem como conferir agora: fica "não confere" */
+      }
+      return "senha";
+    },
+    aoAcertar: aoFechar,
+    ...(padrao
+      ? {}
+      : {
+          geral:
+            "Essa é a senha geral: ela só cria salas temporárias, na página inicial. Para abrir o painel desta sala, use a senha de líder da sala (peça para quem criou a sala).",
+          pessoal:
+            "Essa é a sua senha pessoal: ela não abre as salas criadas. Aqui vale a senha de líder desta sala, criada junto com ela (peça para quem criou a sala).",
+        }),
+  });
   const { limpar } = s;
 
   useEffect(() => {
@@ -80,9 +111,14 @@ export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
           <LockKeyhole size={28} />
         </div>
         <h2 className="modal-titulo">Área do líder</h2>
-        <p className="modal-texto">Digite a sua senha de líder para abrir o painel.</p>
+        <p className="modal-texto">
+          {padrao
+            ? "Digite a sua senha de líder para abrir o painel."
+            : "Digite a senha de líder desta sala para abrir o painel. Quem criou a sala passa essa senha para os outros líderes."}
+        </p>
         <CamposSenhaLider
           s={s}
+          rotulo={padrao ? "Senha de líder" : "Senha de líder da sala"}
           bloqueado={!pronta}
           avisoBloqueado="Carregando a célula…"
           botao={
@@ -91,6 +127,10 @@ export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
             </>
           }
         />
+        <p className="dica pequena">
+          Vários líderes podem usar o painel ao mesmo tempo, cada um no seu celular.
+          {m.eu ? " O seu personagem de membro continua guardado neste celular." : ""}
+        </p>
         <p className="dica pequena">
           <ShieldCheck size={14} /> A senha não fica guardada no site: ela só abre as chaves dos líderes neste aparelho.
           Espaços e maiúsculas não fazem diferença.
@@ -135,7 +175,7 @@ export function EscolherFoto({ foto, aoMudar }: { foto: string | null; aoMudar: 
   );
 }
 
-function CriarJogador({ recuperar }: { recuperar: () => void }) {
+function CriarJogador({ recuperar, souLider }: { recuperar: () => void; souLider: () => void }) {
   const m = useMotor();
   const [nome, setNome] = useState("");
   const [cor, setCor] = useState(CORES_PERSONAGEM[0]);
@@ -195,6 +235,9 @@ function CriarJogador({ recuperar }: { recuperar: () => void }) {
       </button>
       <button type="button" className="link" onClick={recuperar}>
         Já entrei em outro celular
+      </button>
+      <button type="button" className="link" onClick={souLider}>
+        <KeyRound size={15} /> Sou líder desta sala: abrir o painel
       </button>
     </form>
   );

@@ -1,5 +1,5 @@
-// Meu perfil: nome, cor e foto do personagem, pontos, grupo, dúvidas, código para outro celular e trocar de sala.
-import { Copy, DoorOpen, HelpCircle, Info, LogOut, Users, Volume2, VolumeX } from "lucide-react";
+// Meu perfil: nome, cor e foto do personagem, pontos, grupo, "Sou líder", dúvidas, código para outro celular e trocar de sala.
+import { Copy, DoorOpen, HelpCircle, Info, KeyRound, LogOut, Users, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as Acoes from "../lib/acoes";
 import type { Grupos, VisaoMembro } from "../lib/visao";
@@ -17,6 +17,7 @@ export function MeuPerfil({
   grupos,
   abrirSobre,
   abrirDuvidas,
+  abrirLider,
 }: {
   aberto: boolean;
   aoFechar: () => void;
@@ -25,6 +26,7 @@ export function MeuPerfil({
   grupos: Grupos;
   abrirSobre: () => void;
   abrirDuvidas: () => void;
+  abrirLider: () => void;
 }) {
   const m = useMotor();
   const avisar = useAvisar();
@@ -111,6 +113,15 @@ export function MeuPerfil({
         </fieldset>
 
         <div className="perfil-acoes">
+          <button
+            className="botao contorno"
+            onClick={() => {
+              aoFechar();
+              abrirLider();
+            }}
+          >
+            <KeyRound size={18} /> Sou líder: abrir o painel
+          </button>
           <button
             className="botao fantasma"
             onClick={() => {

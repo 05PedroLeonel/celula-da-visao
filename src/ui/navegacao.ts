@@ -1,7 +1,8 @@
 // Para onde o site vai: abrir uma sala, voltar ao início, quais relays usar.
 // Também liga o modo de armazenamento desta aba antes de qualquer leitura.
 import * as A from "../lib/armazenamento";
-import { tokenDoEndereco } from "../lib/celula";
+import { abrirToken, tokenDoEndereco, type Celula } from "../lib/celula";
+import { conferirLider, type ResultadoLider } from "../lib/lideres";
 import { CELULA_PADRAO } from "../lib/padrao";
 import { RELAYS_PADRAO } from "../lib/relay";
 
@@ -28,6 +29,23 @@ export function celulaPadrao(): { nome: string; token: string } | null {
   const teste = LOCAL ? PARAMS.get("padrao") : null;
   if (teste && tokenDoEndereco(`#c=${teste}`) === teste) return { nome: "Célula de teste", token: teste };
   return CELULA_PADRAO;
+}
+
+/**
+ * Confere a senha nos cofres da célula padrão (senhas pessoais e senha geral). Não grava nada.
+ * Usada no "Sou líder" e no "Criar sala" da página inicial, e para avisar quem digita a senha pessoal
+ * ou a geral no "Sou líder" de uma sala criada (lá vale a senha de líder da sala).
+ */
+export async function conferirNaPadrao(senha: string): Promise<{ celula: Celula | null; r: ResultadoLider }> {
+  const padrao = celulaPadrao();
+  if (!padrao) return { celula: null, r: { status: "sem-config" } };
+  const celula = await abrirToken(padrao.token);
+  return { celula, r: await conferirLider(celula, senha, relays(), document.baseURI) };
+}
+
+/** Esta sala é a célula padrão? (Nela o painel abre com a senha pessoal; nas salas criadas, com a senha de líder da sala.) */
+export function ehCelulaPadrao(token: string): boolean {
+  return celulaPadrao()?.token === token;
 }
 
 /** Abre uma sala. lembrar = false: nada fica neste celular depois que a aba fechar. */

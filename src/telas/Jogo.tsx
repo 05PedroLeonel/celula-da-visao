@@ -1,5 +1,6 @@
 // Casca do membro: barra de cima, programação (página inicial), tema ao vivo e placar.
-import { LoaderCircle, Trophy, UserX } from "lucide-react";
+// "Sou líder" (na barra e no perfil): quem tem a senha de líder abre o painel daqui mesmo.
+import { KeyRound, LoaderCircle, Trophy, UserX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as Acoes from "../lib/acoes";
 import { placarPorGrupo, statusNoTema } from "../lib/visao";
@@ -23,6 +24,7 @@ import { Marca, StatusConexao } from "../ui/marca";
 import { useNav } from "../ui/nav";
 import { ListaPlacar, PlacarGrupos } from "../ui/placar";
 import { Duvidas } from "./Duvidas";
+import { LoginLider } from "./Entrada";
 import { MeuPerfil } from "./MeuPerfil";
 import { Programacao } from "./Programacao";
 import { Sobre } from "./Sobre";
@@ -47,6 +49,7 @@ export function Jogo() {
   const [perfil, setPerfil] = useState(false);
   const [sobre, setSobre] = useState(false);
   const [duvidas, setDuvidas] = useState(false);
+  const [lider, setLider] = useState(false);
   const [removido, setRemovido] = useState(false);
 
   useEffect(() => {
@@ -156,6 +159,9 @@ export function Jogo() {
       <header className="barra-jogador">
         <Marca pequena />
         <StatusConexao compacto />
+        <button className="botao contorno botao-sou-lider" onClick={() => setLider(true)} aria-label="Sou líder" title="Sou líder">
+          <KeyRound size={15} /> <span>Sou líder</span>
+        </button>
         <span className="pontos-pilula" title="Seus pontos">
           <b>{pontos}</b> pts
         </span>
@@ -172,9 +178,11 @@ export function Jogo() {
         grupos={grupos}
         abrirSobre={() => setSobre(true)}
         abrirDuvidas={() => setDuvidas(true)}
+        abrirLider={() => setLider(true)}
       />
       <Duvidas aberto={duvidas} aoFechar={() => setDuvidas(false)} />
       <Sobre aberto={sobre} aoFechar={() => setSobre(false)} />
+      <LoginLider aberto={lider} aoFechar={() => setLider(false)} />
     </div>
   );
 }

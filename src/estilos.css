@@ -961,6 +961,29 @@ button.chip:hover {
   cursor: pointer;
   border-radius: 12px;
 }
+/* "Sou líder" na barra do membro: pequeno, para caber ao lado dos pontos. */
+.botao.botao-sou-lider {
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  border-width: 1.5px;
+  flex: none;
+}
+@media (max-width: 380px) {
+  .barra-jogador {
+    gap: 9px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 359px) {
+  .botao.botao-sou-lider {
+    padding: 0 9px;
+  }
+  .botao.botao-sou-lider span {
+    display: none;
+  }
+}
 .jogo-corpo {
   max-width: 620px;
   margin: 0 auto;

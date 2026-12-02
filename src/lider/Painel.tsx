@@ -139,7 +139,13 @@ export function Painel() {
       <Confirmar
         aberto={sair}
         titulo="Sair do modo líder?"
-        texto={<p>Este aparelho deixa de ter acesso ao painel. Para entrar de novo, é preciso uma senha de líder.</p>}
+        texto={
+          <p>
+            Este aparelho deixa de ter acesso ao painel
+            {m.eu ? " e volta para a tela de membro" : ""}. Para entrar de novo, toque em <strong>Sou líder</strong> e digite
+            uma senha de líder.
+          </p>
+        }
         confirmar="Sair"
         aoConfirmar={() => {
           setSair(false);

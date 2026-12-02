@@ -209,6 +209,10 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
           abre o painel, e vários líderes podem usar o painel ao mesmo tempo, cada um no seu celular. Elas são separadas
           da senha da sala (a dos membros). Espaços, acentos e maiúsculas não fazem diferença.
         </p>
+        <p className="dica">
+          <strong>Para chamar outro líder:</strong> mande o link da sala e uma senha de líder. Ele abre o link e toca em{" "}
+          <strong>Sou líder</strong>: na tela de entrada ou, se já entrou como membro, no alto da tela ou no perfil.
+        </p>
         <div className="grade-senhas">
           <FormSenha
             titulo="Trocar a minha senha"
