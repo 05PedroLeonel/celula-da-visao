@@ -8,6 +8,9 @@
 //   A senha nunca fica no código nem trafega: só quem a digita consegue abrir o cofre.
 // - senhas gerais (ex.: a de "líder central", que muita gente pode saber) ficam em outros cofres,
 //   que NÃO guardam as chaves dos líderes: servem só para liberar a criação de salas temporárias.
+// - "cofre da célula": numa sala criada, as chaves dos líderes da sala também ficam cifradas com a
+//   chave só dos líderes da célula padrão. Assim qualquer líder da célula (com a própria senha pessoal)
+//   abre o painel da sala, sem depender de qual senha pessoal foi usada para criar.
 import { b64u, deB64u, deUtf8, hex, juntar, utf8, type Bytes } from "./b64.ts";
 import * as C from "./crypto.ts";
 import { programacaoInicial, temasBasicos, valoresDoGab, valoresDoTema } from "./conteudo.ts";
@@ -160,6 +163,61 @@ export async function abrirAlgumCofre(
   return indice >= 0 ? { segredos: r[indice] as SegredosLider, indice } : null;
 }
 
+/** Cofre da célula: as chaves de líder da sala, cifradas para os líderes de outra célula (a célula padrão). */
+export interface CofreCelula {
+  /** id da célula cujos líderes abrem este cofre */
+  c: string;
+  iv: string;
+  ct: string;
+}
+
+/** Líderes de uma célula: a célula e as chaves que a senha pessoal abriu. */
+export interface LideresDe {
+  celula: Celula;
+  segredos: SegredosLider;
+}
+
+function chaveDoCofreCelula(sala: Celula, mae: LideresDe): Promise<CryptoKey> {
+  return C.hkdfAes(deB64u(mae.segredos.lk), utf8(`${mae.celula.id}|${sala.id}`), "cofre-celula");
+}
+
+export async function fecharCofreCelula(sala: Celula, segredosSala: SegredosLider, mae: LideresDe): Promise<CofreCelula> {
+  const chave = await chaveDoCofreCelula(sala, mae);
+  const { iv, ct } = await C.cifrar(chave, utf8(JSON.stringify(segredosSala)), `cofre-celula|${sala.id}`);
+  return { c: mae.celula.id, iv, ct };
+}
+
+export async function abrirCofreCelula(
+  sala: Celula,
+  cofre: CofreCelula,
+  mae: LideresDe,
+  publicas: ChavesPublicasLider,
+): Promise<SegredosLider | null> {
+  if (!cofre || cofre.c !== mae.celula.id) return null;
+  try {
+    const chave = await chaveDoCofreCelula(sala, mae);
+    const s = JSON.parse(deUtf8(await C.decifrar(chave, cofre, `cofre-celula|${sala.id}`))) as SegredosLider;
+    if (!s?.sig?.d || !s.dh?.d || typeof s.lk !== "string") return null;
+    if (s.sig.x !== publicas.sig.x || s.sig.y !== publicas.sig.y) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+const cofreCelulaValido = (c: unknown): c is CofreCelula =>
+  !!c &&
+  typeof c === "object" &&
+  typeof (c as CofreCelula).c === "string" &&
+  typeof (c as CofreCelula).iv === "string" &&
+  typeof (c as CofreCelula).ct === "string";
+
+/** Cofres das células cujos líderes também abrem esta sala (normalmente só a célula padrão). */
+export function cofresCelulaDe(cfg: Doc | undefined): CofreCelula[] {
+  const lista = valor<unknown>(cfg, "cofresCelula");
+  return Array.isArray(lista) ? lista.filter(cofreCelulaValido) : [];
+}
+
 /** Identificador público do jogador: derivado da chave de assinatura dele. */
 export async function pidDe(sigPub: JsonWebKey): Promise<string> {
   return b64u((await C.impressaoDigital(sigPub)).slice(0, 12));
@@ -180,6 +238,8 @@ export interface OpcoesGenese {
   gerais?: string[];
   /** campos extras da configuração (ex.: a sala fechada, a validade), já sabendo qual é a célula */
   extras?: (celula: Celula) => Promise<Record<string, unknown>>;
+  /** líderes de outras células que também abrem o painel desta (cofre da célula) */
+  maes?: LideresDe[];
   autor?: string;
 }
 
@@ -210,6 +270,7 @@ export async function criarGenese(nome: string, senhas: string | string[], opcoe
   };
   const cfgValores: Record<string, unknown> = { nome, lkeys: publicas, vaults: cofres, criadoEm: Date.now() };
   if (gerais.length) cfgValores.gerais = gerais;
+  if (opcoes.maes?.length) cfgValores.cofresCelula = await Promise.all(opcoes.maes.map((m) => fecharCofreCelula(celula, segredos, m)));
   if (opcoes.extras) for (const [k, v] of Object.entries(await opcoes.extras(celula))) if (!(k in cfgValores)) cfgValores[k] = v;
   const top = topicos(celula.base);
   const basicos = temasBasicos();

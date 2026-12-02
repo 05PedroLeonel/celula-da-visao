@@ -11,14 +11,18 @@ import * as A from "./armazenamento.ts";
 import {
   abrirAlgumCofre,
   abrirAlgumCofreGeral,
+  abrirCofreCelula,
   chaveDaCelula,
+  cofresCelulaDe,
   cofresDe,
   cofresGeraisDe,
   fecharCofre,
+  fecharCofreCelula,
   fecharCofreGeral,
   pidDe,
   type Celula,
   type ChavesPublicasLider,
+  type LideresDe,
   type SegredosLider,
 } from "./celula.ts";
 import * as C from "./crypto.ts";
@@ -923,6 +927,42 @@ export class Motor {
     A.gravar(`${this.arm}.cofre`, r.indice);
     await this.definirPapel("lider");
     return "ok";
+  }
+
+  /**
+   * Entra como líder pelo cofre da célula: quem abriu as chaves dos líderes da célula padrão (com a
+   * própria senha pessoal) abre também o painel desta sala, se ela foi liberada para eles.
+   */
+  async entrarComoLiderDaCelula(mae: LideresDe): Promise<boolean> {
+    const lk = this.chavesPublicasLider();
+    if (!lk) return false;
+    for (const cofre of cofresCelulaDe(this.docs.get(this.t.cfg))) {
+      const s = await abrirCofreCelula(this.celula, cofre, mae, lk);
+      if (!s) continue;
+      this.lider = s;
+      A.gravar(`${this.arm}.lider`, s);
+      A.gravar(`${this.arm}.cofre`, -1); // -1 = entrou com a senha pessoal (não com uma senha desta sala)
+      await this.definirPapel("lider");
+      return true;
+    }
+    return false;
+  }
+
+  /** A sala está liberada para os líderes da célula padrão (abrem o painel com a senha pessoal)? */
+  liberadaParaCelula(): boolean {
+    return cofresCelulaDe(this.docs.get(this.t.cfg)).length > 0;
+  }
+
+  /** Libera o painel desta sala para os líderes de uma célula (precisa estar no painel e ter as chaves dela). */
+  async liberarParaCelula(mae: LideresDe): Promise<void> {
+    if (!this.lider) throw new Error("Só líderes");
+    const outros = cofresCelulaDe(this.docs.get(this.t.cfg)).filter((c) => c.c !== mae.celula.id);
+    this.escrever(this.t.cfg, { cofresCelula: [...outros, await fecharCofreCelula(this.celula, this.lider, mae)] });
+  }
+
+  /** Este aparelho entrou no painel com a senha pessoal (cofre da célula), e não com uma senha desta sala? */
+  entrouPelaCelula(): boolean {
+    return A.ler<number>(`${this.arm}.cofre`) === -1;
   }
 
   /** Deixa este aparelho como líder da célula a partir do próximo carregamento (senha já conferida fora). */

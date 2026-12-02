@@ -1,12 +1,13 @@
 // Início (sem sala aberta): entrar como membro (célula padrão), entrar numa sala fechada (nome + senha)
 // ou criar a sala de uma célula. Só líderes criam salas: antes do formulário vem a senha de líder.
-// Senha pessoal: sala permanente, com a mesma senha no painel. Senha geral (líder central): sala
-// temporária (3 dias), com uma senha de líder só daquela sala.
+// Toda sala tem a sua senha de líder (separada). Senha pessoal: sala permanente, que já sai liberada
+// para os líderes da célula (cada um abre o painel com a própria senha pessoal). Senha geral (líder
+// central): sala temporária (3 dias), que só abre com a senha de líder da sala.
 // "Sou líder", no alto, abre o painel da célula padrão (só com a senha pessoal).
 import { ArrowRight, Check, Hourglass, KeyRound, LoaderCircle, Lock, LockKeyhole, Plus, ShieldCheck, User, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as A from "../lib/armazenamento";
-import { abrirToken, criarGenese, normalizarSenha } from "../lib/celula";
+import { abrirToken, criarGenese, normalizarSenha, type LideresDe } from "../lib/celula";
 import { Motor } from "../lib/motor";
 import {
   buscarSala,
@@ -390,25 +391,43 @@ function CriarSala({
   aoCriar: (m: Motor) => void;
   voltar: () => void;
 }) {
-  const [liberado, setLiberado] = useState<{ senha: string; tipo: TipoCriador } | null>(null);
-  if (!liberado) return <PortaoLider aoLiberar={(senha, tipo) => setLiberado({ senha, tipo })} voltar={voltar} />;
+  const [liberado, setLiberado] = useState<{ senha: string; tipo: TipoCriador; mae: LideresDe | null } | null>(null);
+  if (!liberado) return <PortaoLider aoLiberar={(senha, tipo, mae) => setLiberado({ senha, tipo, mae })} voltar={voltar} />;
   return (
-    <FormCriarSala ident={ident} setIdent={setIdent} senhaLider={liberado.senha} tipo={liberado.tipo} aoCriar={aoCriar} voltar={voltar} />
+    <FormCriarSala
+      ident={ident}
+      setIdent={setIdent}
+      senhaLider={liberado.senha}
+      tipo={liberado.tipo}
+      mae={liberado.mae}
+      aoCriar={aoCriar}
+      voltar={voltar}
+    />
   );
 }
 
-function PortaoLider({ aoLiberar, voltar }: { aoLiberar: (senha: string, tipo: TipoCriador) => void; voltar: () => void }) {
+function PortaoLider({
+  aoLiberar,
+  voltar,
+}: {
+  aoLiberar: (senha: string, tipo: TipoCriador, mae: LideresDe | null) => void;
+  voltar: () => void;
+}) {
   const tipo = useRef<TipoCriador>("pessoal");
+  // Com a senha pessoal, guarda (só na memória) as chaves dos líderes da célula, para a sala nova
+  // já sair liberada para todos eles (cada um abre o painel com a própria senha pessoal).
+  const mae = useRef<LideresDe | null>(null);
   const s = useSenhaLider({
     conferir: async (senha) => {
-      const { r } = await conferirNaPadrao(senha);
+      const { celula, r } = await conferirNaPadrao(senha);
       if (r.status === "ok" || r.status === "geral") {
         tipo.current = r.status === "ok" ? "pessoal" : "geral";
+        mae.current = r.status === "ok" && celula ? { celula, segredos: r.segredos } : null;
         return "ok";
       }
       return r.status;
     },
-    aoAcertar: (senha) => aoLiberar(senha, tipo.current),
+    aoAcertar: (senha) => aoLiberar(senha, tipo.current, mae.current),
     semConfig: "Não consegui conferir a senha agora. Confira a internet e tente de novo.",
   });
   return (
@@ -442,6 +461,7 @@ function FormCriarSala({
   setIdent,
   senhaLider,
   tipo,
+  mae,
   aoCriar,
   voltar,
 }: {
@@ -449,6 +469,8 @@ function FormCriarSala({
   setIdent: (i: IdentidadeSala) => void;
   senhaLider: string;
   tipo: TipoCriador;
+  /** líderes da célula padrão (senha pessoal): a sala sai liberada para eles */
+  mae: LideresDe | null;
   aoCriar: (m: Motor) => void;
   voltar: () => void;
 }) {
@@ -493,6 +515,7 @@ function FormCriarSala({
             const expiraEm = temporaria ? Date.now() + DURACAO_TEMPORARIA : undefined;
             const g = await criarGenese(id.celula, [senhaDoPainel], {
               autor: "lider",
+              maes: mae ? [mae] : [],
               extras: async (celula) => ({
                 sala: {
                   ...id,
@@ -550,7 +573,11 @@ function FormCriarSala({
         />
       </label>
       <label className="campo">
-        <span>Senha de líder desta sala (para você e os outros líderes abrirem o painel, mínimo 8 caracteres)</span>
+        <span>
+          {temporaria
+            ? "Senha de líder desta sala (para você e os outros líderes abrirem o painel, mínimo 8 caracteres)"
+            : "Senha de líder desta sala (para líderes sem senha pessoal abrirem o painel, mínimo 8 caracteres)"}
+        </span>
         <input type="password" value={senhaPropria} onChange={(e) => setSenhaPropria(e.target.value)} autoComplete="new-password" />
       </label>
       <label className="campo">
@@ -574,9 +601,10 @@ function FormCriarSala({
       )}
       <p className="dica pequena">
         <ShieldCheck size={14} />{" "}
-        Três senhas separadas: a sua senha {temporaria ? "geral" : "pessoal"} só serviu para liberar a criação; a senha de
-        líder da sala abre o painel desta sala (passe para os outros líderes, que podem usar o painel ao mesmo tempo);
-        a senha da sala é a dos membros. Em Ajustes dá para cadastrar uma senha de líder para cada um.
+        {temporaria
+          ? "Três senhas separadas: a senha geral só serviu para liberar a criação; a senha de líder da sala abre o painel desta sala (passe para os outros líderes, que podem usar o painel ao mesmo tempo); a senha da sala é a dos membros."
+          : "Os líderes da célula abrem o painel desta sala com a própria senha pessoal, pelo Sou líder, todos ao mesmo tempo se quiserem. A senha de líder da sala é para outros líderes que não têm senha pessoal; a senha da sala é a dos membros."}{" "}
+        Em Ajustes dá para cadastrar mais senhas de líder.
       </p>
       <button className="botao primario largo" disabled={!pronto || criando}>
         {criando ? (

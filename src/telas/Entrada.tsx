@@ -1,7 +1,8 @@
 // Tela de entrada: o membro coloca o nome, escolhe a cor do personagem e, se quiser, uma foto.
 // Líderes entram por "Sou líder" (aqui, na barra do membro ou no perfil): na célula padrão com a
-// senha pessoal; nas salas criadas, com a senha de líder da sala. Qualquer pessoa da sala que tenha
-// a senha abre o painel, mesmo quem já entrou como membro.
+// senha pessoal; nas salas criadas, com a senha pessoal de qualquer líder da célula (se a sala foi
+// liberada para eles) ou com a senha de líder da sala. Qualquer pessoa da sala que tenha a senha
+// abre o painel, mesmo quem já entrou como membro.
 import { Camera, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CORES_PERSONAGEM, estilo, Modal, Personagem, useAvisar } from "../ui/comum";
@@ -73,15 +74,17 @@ export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
   useVersao();
   const pronta = m.temConfiguracao();
   const padrao = ehCelulaPadrao(m.celula.token);
+  const liberada = !padrao && m.liberadaParaCelula();
   const s = useSenhaLider({
     conferir: async (senha): Promise<ResultadoSenha> => {
       const r = await m.entrarComoLider(senha);
       if (r !== "senha" || padrao) return r;
-      // Numa sala criada, a senha pessoal e a geral (as da página inicial) não abrem o painel.
-      // Se a pessoa digitou uma delas, avisa qual é a senha certa, em vez de só "não confere".
+      // Numa sala criada, a senha pessoal de qualquer líder da célula também abre o painel
+      // (pelo cofre da célula). A senha geral não abre: só cria salas temporárias.
       try {
-        const { r: naPadrao } = await conferirNaPadrao(senha);
-        if (naPadrao.status === "ok") return "pessoal";
+        const { celula, r: naPadrao } = await conferirNaPadrao(senha);
+        if (naPadrao.status === "ok" && celula)
+          return (await m.entrarComoLiderDaCelula({ celula, segredos: naPadrao.segredos })) ? "ok" : "pessoal";
         if (naPadrao.status === "geral") return "geral";
       } catch {
         /* sem como conferir agora: fica "não confere" */
@@ -93,9 +96,9 @@ export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
       ? {}
       : {
           geral:
-            "Essa é a senha geral: ela só cria salas temporárias, na página inicial. Para abrir o painel desta sala, use a senha de líder da sala (peça para quem criou a sala).",
+            "Essa é a senha geral: ela só cria salas temporárias, na página inicial. Para abrir o painel desta sala, use a sua senha pessoal de líder ou a senha de líder da sala.",
           pessoal:
-            "Essa é a sua senha pessoal: ela não abre as salas criadas. Aqui vale a senha de líder desta sala, criada junto com ela (peça para quem criou a sala).",
+            "Essa é a sua senha pessoal, mas esta sala ainda não foi liberada para os líderes da célula. Peça para quem está no painel tocar em “Liberar para os líderes da célula”, em Ajustes, ou use a senha de líder da sala.",
         }),
   });
   const { limpar } = s;
@@ -114,11 +117,13 @@ export function LoginLider({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
         <p className="modal-texto">
           {padrao
             ? "Digite a sua senha de líder para abrir o painel."
-            : "Digite a senha de líder desta sala para abrir o painel. Quem criou a sala passa essa senha para os outros líderes."}
+            : liberada
+              ? "Digite a sua senha pessoal de líder ou a senha de líder desta sala para abrir o painel."
+              : "Digite a senha de líder desta sala para abrir o painel. Quem criou a sala passa essa senha para os outros líderes."}
         </p>
         <CamposSenhaLider
           s={s}
-          rotulo={padrao ? "Senha de líder" : "Senha de líder da sala"}
+          rotulo={padrao || liberada ? "Senha de líder" : "Senha de líder da sala"}
           bloqueado={!pronta}
           avisoBloqueado="Carregando a célula…"
           botao={

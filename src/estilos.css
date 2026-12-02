@@ -900,6 +900,15 @@ button.chip:hover {
   font-weight: 600;
   font-size: 14px;
 }
+/* texto de várias linhas: o ícone fica na altura da primeira */
+.ok-linha:has(> span) {
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.ok-linha:has(> span) > svg {
+  flex: none;
+  margin-top: 3px;
+}
 .login-icone {
   width: 56px;
   height: 56px;

@@ -5,11 +5,14 @@ import { referenciaCompleta } from "../src/lib/biblia.ts";
 import {
   abrirAlgumCofre,
   abrirAlgumCofreGeral,
+  abrirCofreCelula,
   abrirToken,
   chaveDaCelula,
+  cofresCelulaDe,
   cofresDe,
   cofresGeraisDe,
   criarGenese,
+  fecharCofreCelula,
   normalizarSenha,
   tokenDoEndereco,
 } from "../src/lib/celula.ts";
@@ -163,6 +166,43 @@ test("gênese: senhas pessoais abrem o painel; a geral só cria salas", async ()
   assert.equal((await senhaDeLider(cel, conf, "GERAL TESTE 9")).status, "geral");
   assert.equal((await senhaDeLider(cel, conf, "nada-a-ver-123")).status, "senha");
   assert.equal((await senhaDeLider(cel, null, "x")).status, "sem-config");
+});
+
+test("cofre da célula: qualquer senha pessoal da célula abre a sala criada; a senha da sala continua valendo", async () => {
+  // célula padrão com duas senhas pessoais (dois líderes) e a geral
+  const mae = await criarGenese("Célula de jovens", ["Pedro Teste 1", "Catarina Teste 2"], { gerais: ["Geral Teste 9"] });
+  const celMae = await abrirToken(mae.celula.token);
+  const cfgMae = await configuracaoDe(celMae, [mae.envelopes.cfg]);
+  // Pedro cria a sala com a senha pessoal dele: a sala sai liberada para os líderes da célula
+  const pedro = await senhaDeLider(celMae, cfgMae, "Pedro Teste 1");
+  assert.equal(pedro.status, "ok");
+  if (pedro.status !== "ok") return;
+  const sala = await criarGenese("Sala da célula", ["lider-da-sala-1"], { maes: [{ celula: celMae, segredos: pedro.segredos }] });
+  const celSala = await abrirToken(sala.celula.token);
+  const cfgSala = sala.docs.get(topicos(celSala.base).cfg);
+  assert.equal(cofresCelulaDe(cfgSala).length, 1);
+  assert.equal(cofresCelulaDe(cfgSala)[0].c, celMae.id);
+  // Catarina (outra senha pessoal) abre as mesmas chaves da célula, e por elas as da sala
+  const catarina = await senhaDeLider(celMae, cfgMae, "catarinateste2");
+  assert.equal(catarina.status, "ok");
+  if (catarina.status !== "ok") return;
+  const s = await abrirCofreCelula(celSala, cofresCelulaDe(cfgSala)[0], { celula: celMae, segredos: catarina.segredos }, sala.publicas);
+  assert.deepEqual(s, sala.segredos, "a senha pessoal da Catarina abre a sala criada pelo Pedro");
+  // a senha de líder da sala continua abrindo; a senha pessoal não é um cofre de senha da sala
+  assert.ok(await abrirAlgumCofre(celSala, cofresDe(cfgSala), "lider-da-sala-1", sala.publicas));
+  assert.equal(await abrirAlgumCofre(celSala, cofresDe(cfgSala), "Catarina Teste 2", sala.publicas), null);
+  // chaves de outra célula não abrem; o cofre não serve em outra sala
+  const outra = await criarGenese("Outra célula", ["Outra Senha 77"]);
+  const celOutra = await abrirToken(outra.celula.token);
+  assert.equal(await abrirCofreCelula(celSala, cofresCelulaDe(cfgSala)[0], { celula: celOutra, segredos: outra.segredos }, sala.publicas), null);
+  assert.equal(await abrirCofreCelula(celSala, { ...cofresCelulaDe(cfgSala)[0], c: celOutra.id }, { celula: celMae, segredos: catarina.segredos }, sala.publicas), null);
+  const sala2 = await criarGenese("Outra sala", ["lider-da-sala-2"]);
+  const celSala2 = await abrirToken(sala2.celula.token);
+  assert.equal(await abrirCofreCelula(celSala2, cofresCelulaDe(cfgSala)[0], { celula: celMae, segredos: catarina.segredos }, sala2.publicas), null);
+  // sala liberada depois (salas antigas e temporárias): fecharCofreCelula com as chaves da sala
+  assert.equal(cofresCelulaDe(sala2.docs.get(topicos(celSala2.base).cfg)).length, 0);
+  const novo = await fecharCofreCelula(celSala2, sala2.segredos, { celula: celMae, segredos: pedro.segredos });
+  assert.deepEqual(await abrirCofreCelula(celSala2, novo, { celula: celMae, segredos: catarina.segredos }, sala2.publicas), sala2.segredos);
 });
 
 test("sala fechada guarda a validade das salas temporárias", async () => {

@@ -122,6 +122,7 @@ export function CamposSenhaLider({
   textoConferindo = "Abrindo…",
   bloqueado = false,
   avisoBloqueado,
+  foco = true,
 }: {
   s: EstadoSenha;
   botao: ReactNode;
@@ -129,6 +130,8 @@ export function CamposSenhaLider({
   textoConferindo?: string;
   bloqueado?: boolean;
   avisoBloqueado?: string;
+  /** foca o campo ao aparecer (nos modais; não no meio de uma página) */
+  foco?: boolean;
 }) {
   return (
     <form
@@ -146,7 +149,7 @@ export function CamposSenhaLider({
           onChange={(e) => s.setSenha(e.target.value)}
           autoComplete="current-password"
           autoCapitalize="none"
-          autoFocus
+          autoFocus={foco}
           disabled={s.carregando || s.espera > 0}
         />
       </label>
