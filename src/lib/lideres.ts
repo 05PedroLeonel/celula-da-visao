@@ -66,7 +66,7 @@ export async function senhaDeLider(celula: Celula, cfg: Doc | null, senha: strin
 }
 
 /** Mensagens retidas de um tópico nos relays (no máximo uma por relay). */
-function retidos(topico: string, urls: string[], espera = 2_500, limite = 7_000): Promise<unknown[]> {
+function retidos(topico: string, urls: string[], espera = 1_200, limite = 4_000): Promise<unknown[]> {
   return new Promise((resolve) => {
     const achados: unknown[] = [];
     let feito = false;

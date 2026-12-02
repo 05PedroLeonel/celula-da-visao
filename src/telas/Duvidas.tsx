@@ -125,8 +125,28 @@ const LIDER: Item[] = [
     r: "Alternativas valem depois que você revela a resposta; resposta livre vale quando você marca que acertou. No Placar dá para dar pontos extras, ver o destaque de cada grupo e o grupo com mais pontos, mostrar o placar para os membros e abrir o pódio.",
   },
   {
-    p: "Senha geral (líder central) e salas temporárias",
-    r: "A senha geral serve só para criar salas temporárias pela página inicial: elas somem sozinhas em 3 dias. Ela não abre o painel da Célula de jovens. Quem cria uma sala com ela escolhe uma senha de líder só daquela sala.",
+    p: "Mais de um líder pode usar o painel?",
+    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Cada líder pode ter a própria senha: em Ajustes, use “Adicionar outra senha”.",
+  },
+  {
+    p: "Quais são as senhas?",
+    r: (
+      <ul>
+        <li>
+          <strong>Senha pessoal de líder:</strong> abre o painel da Célula de jovens e libera criar salas.
+        </li>
+        <li>
+          <strong>Senha de líder da sala:</strong> criada junto com cada sala, separada da senha pessoal. É ela que abre o
+          painel daquela sala; passe para os outros líderes dela.
+        </li>
+        <li>
+          <strong>Senha da sala:</strong> a dos membros, para entrar na sala pelo nome e senha.
+        </li>
+        <li>
+          <strong>Senha geral (líder central):</strong> só cria salas temporárias, que somem em 3 dias. Não abre painel nenhum.
+        </li>
+      </ul>
+    ),
   },
   {
     p: "Como começo uma nova Célula da Visão?",

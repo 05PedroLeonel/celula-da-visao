@@ -468,11 +468,11 @@ function FormCriarSala({
   const [erro, setErro] = useState("");
   const [criando, setCriando] = useState(false);
   const temporaria = tipo === "geral";
-  // Na sala temporária, o painel abre com uma senha só dela (a geral muita gente sabe).
-  const senhaDoPainel = temporaria ? senhaPropria : senhaLider;
-  const propriaOk =
-    !temporaria ||
-    (normalizarSenha(senhaPropria).length >= 8 && senhaPropria === senhaPropria2 && normalizarSenha(senhaPropria) !== normalizarSenha(senhaLider));
+  // Toda sala tem a sua própria senha de líder, separada da senha (pessoal ou geral) de quem criou:
+  // é ela que se passa para os outros líderes da sala. Vários líderes podem usar o painel ao mesmo tempo.
+  const senhaDoPainel = senhaPropria;
+  const igualAutorizacao = !!senhaPropria && normalizarSenha(senhaPropria) === normalizarSenha(senhaLider);
+  const propriaOk = normalizarSenha(senhaPropria).length >= 8 && senhaPropria === senhaPropria2 && !igualAutorizacao;
   const diferentes = !senhaSala || !senhaDoPainel || normalizarSenha(senhaSala) !== normalizarSenha(senhaDoPainel);
   const pronto = identidadeValida(ident) && senhaSalaValida(senhaSala) && diferentes && propriaOk;
 
@@ -558,23 +558,23 @@ function FormCriarSala({
           placeholder="Você vai passar para os membros"
         />
       </label>
-      {temporaria && (
-        <>
-          <label className="campo">
-            <span>Crie a senha de líder desta sala (mínimo 8 caracteres)</span>
-            <input type="password" value={senhaPropria} onChange={(e) => setSenhaPropria(e.target.value)} autoComplete="new-password" />
-          </label>
-          <label className="campo">
-            <span>Repita a senha de líder desta sala</span>
-            <input type="password" value={senhaPropria2} onChange={(e) => setSenhaPropria2(e.target.value)} autoComplete="new-password" />
-          </label>
-          {senhaPropria2 && senhaPropria !== senhaPropria2 && <p className="erro">As senhas de líder não conferem.</p>}
-          {senhaPropria && normalizarSenha(senhaPropria) === normalizarSenha(senhaLider) && (
-            <p className="erro">Use uma senha diferente da senha geral: muita gente sabe a geral.</p>
-          )}
-        </>
+      <label className="campo">
+        <span>Senha de líder desta sala (para você e os outros líderes abrirem o painel, mínimo 8 caracteres)</span>
+        <input type="password" value={senhaPropria} onChange={(e) => setSenhaPropria(e.target.value)} autoComplete="new-password" />
+      </label>
+      <label className="campo">
+        <span>Repita a senha de líder desta sala</span>
+        <input type="password" value={senhaPropria2} onChange={(e) => setSenhaPropria2(e.target.value)} autoComplete="new-password" />
+      </label>
+      {senhaPropria2 && senhaPropria !== senhaPropria2 && <p className="erro">As senhas de líder não conferem.</p>}
+      {igualAutorizacao && (
+        <p className="erro">
+          {temporaria
+            ? "Use uma senha diferente da senha geral: muita gente sabe a geral."
+            : "Use uma senha diferente da sua senha pessoal: esta você vai passar para os outros líderes da sala."}
+        </p>
       )}
-      {!diferentes && <p className="erro">A senha da sala precisa ser diferente da senha de líder.</p>}
+      {!diferentes && <p className="erro">A senha da sala (dos membros) precisa ser diferente da senha de líder da sala.</p>}
       <Lembrar lembrar={lembrar} setLembrar={setLembrar} />
       {erro && (
         <p className="erro" role="alert">
@@ -583,9 +583,9 @@ function FormCriarSala({
       )}
       <p className="dica pequena">
         <ShieldCheck size={14} />{" "}
-        {temporaria
-          ? "O painel desta sala abre só com a senha de líder que você criar aqui. Passe para quem vai conduzir com você."
-          : "O painel desta sala abre com a mesma senha de líder que você acabou de usar. Depois dá para cadastrar outras senhas de líder em Ajustes."}
+        Três senhas separadas: a sua senha {temporaria ? "geral" : "pessoal"} só serviu para liberar a criação; a senha de
+        líder da sala abre o painel desta sala (passe para os outros líderes, que podem usar o painel ao mesmo tempo);
+        a senha da sala é a dos membros. Em Ajustes dá para cadastrar uma senha de líder para cada um.
       </p>
       <button className="botao primario largo" disabled={!pronto || criando}>
         {criando ? (

@@ -205,8 +205,9 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
           <KeyRound size={18} /> Senhas de líder
         </h3>
         <p className="dica">
-          Esta célula tem <strong>{senhas}</strong> {senhas === 1 ? "senha de líder" : "senhas de líder"}. Qualquer uma
-          abre o painel. Espaços, acentos e maiúsculas não fazem diferença.
+          Esta sala tem <strong>{senhas}</strong> {senhas === 1 ? "senha de líder" : "senhas de líder"}. Qualquer uma
+          abre o painel, e vários líderes podem usar o painel ao mesmo tempo, cada um no seu celular. Elas são separadas
+          da senha da sala (a dos membros). Espaços, acentos e maiúsculas não fazem diferença.
         </p>
         <div className="grade-senhas">
           <FormSenha
@@ -222,7 +223,7 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
           />
           <FormSenha
             titulo="Adicionar outra senha"
-            texto="Para um novo líder ou LT. Ele entra com essa senha pelo botão Sou líder."
+            texto="Para outro líder ou LT ter a própria senha. Ele entra no painel com ela pelo botão Sou líder."
             botao="Adicionar senha"
             icone={<Plus size={16} />}
             aoSalvar={async (s) => {

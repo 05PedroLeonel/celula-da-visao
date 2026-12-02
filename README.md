@@ -46,11 +46,14 @@ Site: https://05pedroleonel.github.io/celula-da-visao/
 - Cada célula tem a sua **sala fechada** (nome da célula, setor e unidade + senha). Salas não se misturam.
 - A página inicial tem **Entrar como membro** (a célula padrão, em `src/lib/padrao.ts`), **Entrar em sala**,
   **Criar sala** e **Sou líder**.
-- **Senhas pessoais** (cofres com as chaves dos líderes): abrem o painel da célula padrão e criam salas permanentes;
-  o painel da sala nova abre com a mesma senha.
+- **Senhas pessoais** (cofres com as chaves dos líderes): abrem o painel da célula padrão e liberam criar salas
+  permanentes.
 - **Senha geral** (líder central): o cofre dela não tem chave nenhuma. Ela **não abre o painel**; só libera criar
-  **salas temporárias**, que duram **3 dias**. Quem cria escolhe uma senha de líder só daquela sala. Depois de vencer,
-  a sala não é mais encontrada e some dos celulares e dos relays.
+  **salas temporárias**, que duram **3 dias**. Depois de vencer, a sala não é mais encontrada e some dos celulares e
+  dos relays.
+- Toda sala criada tem a sua **senha de líder da sala**, separada da senha pessoal (ou geral) de quem criou: é ela
+  que abre o painel da sala e que se passa para os outros líderes. Vários líderes usam o painel ao mesmo tempo, e em
+  Ajustes dá para cadastrar uma senha para cada um. A **senha da sala** (dos membros) é outra, também separada.
 - As salas ficam salvas só nos celulares de quem criou ou participou (e só se a pessoa marcar "Lembrar neste celular").
 - Sem servidor, as travas ficam no site: barram o uso normal, não alguém que monte as mensagens à mão.
 
