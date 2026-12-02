@@ -1,0 +1,179 @@
+// Dúvidas: perguntas frequentes sobre o site, com "onde fica cada coisa". Uma parte para membros e outra para líderes.
+import { ChevronDown, HelpCircle } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Folha } from "../ui/comum";
+
+interface Item {
+  p: string;
+  r: ReactNode;
+}
+
+const MEMBRO: Item[] = [
+  {
+    p: "O que é a Célula da Visão?",
+    r: "É o encontro em que a célula para para falar de quem somos, por que fazemos o que fazemos e como vamos nos organizar. O site deixa esse momento mais interativo: cada tema tem textos e perguntas que aparecem no seu celular enquanto o líder conduz.",
+  },
+  {
+    p: "Onde fica cada coisa?",
+    r: (
+      <ul>
+        <li>
+          <strong>Página principal (Programação):</strong> a lista de temas, com palestrante, horário e vagas.
+        </li>
+        <li>
+          <strong>Seu personagem (canto de cima, à direita):</strong> abre o seu perfil, com nome, cor, foto, pontos, estas
+          dúvidas, o código para trocar de celular e a opção de trocar de sala.
+        </li>
+        <li>
+          <strong>Pontos (ao lado do personagem):</strong> quantos pontos você já fez.
+        </li>
+        <li>
+          <strong>Ver o placar:</strong> aparece na programação quando o líder libera.
+        </li>
+        <li>
+          <strong>Ao vivo agora:</strong> quando o líder te libera num tema, aparece um aviso verde no topo da programação.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    p: "Como eu me inscrevo num tema?",
+    r: "Na programação, toque em “Quero participar” no tema que você quer. A inscrição fica “Aguardando liberação” até o líder aprovar. Se mudar de ideia antes disso, toque em “Cancelar inscrição”.",
+  },
+  {
+    p: "Por que preciso esperar a liberação?",
+    r: "Porque o líder organiza quem participa de cada tema e em que momento (por exemplo, um grupo de cada vez). Quando ele aprovar, aparece o botão para entrar, e o tema começa no seu celular quando ele iniciar.",
+  },
+  {
+    p: "Posso escolher todos os temas?",
+    r: "Depende do líder. Às vezes vale se inscrever em todos; às vezes só em alguns (aparece “X de N temas escolhidos” no topo). Também pode ter limite de vagas por tema.",
+  },
+  {
+    p: "Como funcionam as perguntas e os pontos?",
+    r: "Algumas perguntas são só para conversar. Outras valem pontos: nas de alternativas, você escolhe no celular e vê se acertou quando o líder revelar; nas de resposta livre, você escreve e o líder marca quem acertou. No fim, o líder pode mostrar o placar geral e o destaque de cada grupo.",
+  },
+  {
+    p: "O que são os grupos?",
+    r: "O líder pode dividir a célula em grupos, que vão passando pelos temas um de cada vez. Se você estiver num grupo, o nome dele aparece no topo da programação. Também dá para fazer tudo com todo mundo junto.",
+  },
+  {
+    p: "Como coloco uma foto no meu personagem?",
+    r: "Toque no seu personagem, no canto de cima, e use “Colocar foto”. A foto é diminuída no próprio celular antes de ir para a célula. Para tirar, use “Tirar foto”.",
+  },
+  {
+    p: "Troquei de celular. E agora?",
+    r: "No celular antigo, abra o seu perfil e copie o “Código para outro celular”. No novo, entre na sala e toque em “Já entrei em outro celular”. Assim os seus pontos e respostas continuam.",
+  },
+  {
+    p: "Fechei o site sem querer. Perdi tudo?",
+    r: "Não. Se você marcou “Lembrar neste celular”, é só abrir o site de novo. Se entrou sem lembrar, entre na sala de novo com o nome e a senha.",
+  },
+  {
+    p: "Quem vê as minhas respostas?",
+    r: "Só você e os líderes. Os outros membros veem o seu nome, a cor, a foto, em quais temas você se inscreveu e os pontos (quando o líder mostra o placar).",
+  },
+];
+
+const LIDER: Item[] = [
+  {
+    p: "Onde fica cada coisa no painel?",
+    r: (
+      <ul>
+        <li>
+          <strong>Conduzir:</strong> escolha um tema e conduza ao vivo: comece, passe as partes, revele respostas e marque acertos.
+        </li>
+        <li>
+          <strong>Inscrições:</strong> quem se inscreveu em cada tema; aprove um por um, todos ou um grupo inteiro.
+        </li>
+        <li>
+          <strong>Temas:</strong> crie e edite temas, capas, palestrante, horário, vagas e as perguntas.
+        </li>
+        <li>
+          <strong>Grupos:</strong> divida a célula em grupos (ou faça todos juntos), sorteie e troque pessoas.
+        </li>
+        <li>
+          <strong>Placar:</strong> pontos de todos, destaque de cada grupo, pontos extras e o pódio.
+        </li>
+        <li>
+          <strong>Ajustes:</strong> link e QR da sala, sala fechada, senhas, nova Célula da Visão e backup.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    p: "Como crio ou mudo um tema?",
+    r: "Em Temas, toque em “Novo tema” ou num tema existente. Preencha título, descrição, palestrante, horário e vagas (0 = sem limite) e monte as partes: texto, pergunta de reflexão, pergunta com alternativas (marque a certa) ou resposta livre. Em cada pergunta você escolhe quantos pontos vale (0 = não vale).",
+  },
+  {
+    p: "Como coloco imagem num tema?",
+    r: "No editor do tema, escolha uma das ilustrações ou toque em “Usar foto do celular”. Cada parte também pode ter imagem própria. A foto é diminuída antes de ir para a célula.",
+  },
+  {
+    p: "Como aprovo as inscrições?",
+    r: "Em Inscrições (ou na tela de Conduzir), aprove uma pessoa, todas as que estão aguardando ou um grupo inteiro. Quem é aprovado entra na turma atual daquele tema e vê a sala de espera no celular.",
+  },
+  {
+    p: "Como conduzo um tema ao vivo?",
+    r: "Em Conduzir, abra o tema, aprove a turma e toque em “Começar”. Use “Próxima” e “Anterior” para passar as partes. Nas perguntas, você vê quantos já responderam; toque em “Revelar” para mostrar a resposta certa (alternativas) ou mandar a resposta preparada. Nas de resposta livre que valem pontos, marque quem acertou. No fim, “Encerrar”.",
+  },
+  {
+    p: "E o rodízio de grupos (um tema de cada vez)?",
+    r: "Quando terminar com um grupo, toque em “Nova turma” no mesmo tema e aprove o próximo grupo. Cada turma tem o seu próprio começo, revelações e resultado. Vários líderes podem conduzir temas diferentes ao mesmo tempo, cada um no seu celular.",
+  },
+  {
+    p: "Como funcionam os pontos e o vencedor?",
+    r: "Alternativas valem depois que você revela a resposta; resposta livre vale quando você marca que acertou. No Placar dá para dar pontos extras, ver o destaque de cada grupo e o grupo com mais pontos, mostrar o placar para os membros e abrir o pódio.",
+  },
+  {
+    p: "Senha geral (líder central) e salas temporárias",
+    r: "A senha geral serve só para criar salas temporárias pela página inicial: elas somem sozinhas em 3 dias. Ela não abre o painel da Célula de jovens. Quem cria uma sala com ela escolhe uma senha de líder só daquela sala.",
+  },
+  {
+    p: "Como começo uma nova Célula da Visão?",
+    r: "Em Ajustes, “Nova Célula da Visão” zera inscrições, aprovações, respostas, turmas e pontos. Os temas, os grupos e os membros continuam.",
+  },
+];
+
+export function Duvidas({ aberto, aoFechar, lider }: { aberto: boolean; aoFechar: () => void; lider?: boolean }) {
+  const [aba, setAba] = useState<"membro" | "lider">(lider ? "lider" : "membro");
+  const lista = aba === "lider" ? LIDER : MEMBRO;
+  return (
+    <Folha aberta={aberto} aoFechar={aoFechar} titulo="Dúvidas">
+      <div className="duvidas">
+        <h2>
+          <HelpCircle size={22} /> Dúvidas
+        </h2>
+        {lider && (
+          <div className="seletor" role="tablist">
+            <button role="tab" aria-selected={aba === "lider"} className={aba === "lider" ? "ativa" : ""} onClick={() => setAba("lider")}>
+              Para líderes
+            </button>
+            <button role="tab" aria-selected={aba === "membro"} className={aba === "membro" ? "ativa" : ""} onClick={() => setAba("membro")}>
+              Para membros
+            </button>
+          </div>
+        )}
+        <ul className="lista-duvidas">
+          {lista.map((i) => (
+            <li key={i.p}>
+              <ItemDuvida item={i} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Folha>
+  );
+}
+
+function ItemDuvida({ item }: { item: Item }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className={`duvida ${aberto ? "aberta" : ""}`}>
+      <button className="duvida-pergunta" aria-expanded={aberto} onClick={() => setAberto((x) => !x)}>
+        <span>{item.p}</span>
+        <ChevronDown size={18} />
+      </button>
+      {aberto && <div className="duvida-resposta">{item.r}</div>}
+    </div>
+  );
+}
