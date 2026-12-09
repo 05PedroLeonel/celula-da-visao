@@ -100,16 +100,20 @@ export interface Vivo {
   passo: string | null;
   /** "sessao:passo" -> revelado */
   revelados: Map<string, Revelado>;
+  /** sessão -> momento em que o líder escondeu as respostas reveladas até ali (os pontos continuam) */
+  ocultas: Map<string, number>;
 }
 
 const ESTADOS: EstadoSessao[] = ["espera", "aovivo", "fim"];
 
 export function montarVivo(doc: Doc | undefined, z: number): Vivo {
-  const vazio: Vivo = { sessao: null, numero: 0, grupo: null, estado: null, passo: null, revelados: new Map() };
+  const vazio: Vivo = { sessao: null, numero: 0, grupo: null, estado: null, passo: null, revelados: new Map(), ocultas: new Map() };
   if (!doc) return vazio;
   const s = doc.s;
   const revelados = new Map<string, Revelado>();
+  const ocultas = new Map<string, number>();
   for (const k of Object.keys(doc)) {
+    if (k.startsWith("oc:") && vale(doc[k], z) && doc[k][2]) ocultas.set(k.slice(3), doc[k][0]);
     if (!k.startsWith("rev:") || !vale(doc[k], z)) continue;
     const v = doc[k][2] as { c?: unknown; r?: unknown };
     const r: Revelado = { t: doc[k][0] };
@@ -117,9 +121,9 @@ export function montarVivo(doc: Doc | undefined, z: number): Vivo {
     if (typeof v?.r === "string" && v.r.trim()) r.r = v.r.slice(0, 1500);
     revelados.set(k.slice(4), r);
   }
-  if (!vale(s, z)) return { ...vazio, revelados };
+  if (!vale(s, z)) return { ...vazio, revelados, ocultas };
   const sv = s[2] as { id?: unknown; n?: unknown; grupo?: unknown };
-  if (!idValido(sv?.id)) return { ...vazio, revelados };
+  if (!idValido(sv?.id)) return { ...vazio, revelados, ocultas };
   const estado = vale(doc.estado, z) && ESTADOS.includes(doc.estado[2] as EstadoSessao) ? (doc.estado[2] as EstadoSessao) : "espera";
   const passo = vale(doc.passo, z) && idValido(doc.passo[2]) ? doc.passo[2] : null;
   return {
@@ -129,11 +133,25 @@ export function montarVivo(doc: Doc | undefined, z: number): Vivo {
     estado,
     passo,
     revelados,
+    ocultas,
   };
 }
 
 export const revelado = (v: Vivo, sessao: string | null | undefined, passoId: string): Revelado | undefined =>
   sessao ? v.revelados.get(`${sessao}:${passoId}`) : undefined;
+
+/** O líder escondeu esta resposta dos celulares ("Esconder todas")? Os pontos continuam valendo. */
+export function escondida(v: Vivo, sessao: string | null | undefined, rev: Revelado | undefined): boolean {
+  if (!sessao || !rev) return false;
+  const ate = v.ocultas.get(sessao);
+  return ate !== undefined && rev.t <= ate;
+}
+
+/** A resposta que os celulares mostram: a revelada, a não ser que o líder tenha escondido depois. */
+export function reveladoVisivel(v: Vivo, sessao: string | null | undefined, passoId: string): Revelado | undefined {
+  const rev = revelado(v, sessao, passoId);
+  return escondida(v, sessao, rev) ? undefined : rev;
+}
 
 // ---------------------------------------------------------------------------
 // Membro

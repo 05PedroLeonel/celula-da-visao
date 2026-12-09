@@ -7,6 +7,7 @@ import * as Acoes from "../lib/acoes";
 import type { Passo, Tema } from "../lib/conteudo";
 import {
   revelado,
+  reveladoVisivel,
   resultadoPasso,
   sessaoDoMembro,
   statusNoTema,
@@ -171,20 +172,24 @@ function PassoMembro({
 }) {
   const m = useMotor();
   const avisar = useAvisar();
-  const rev = revelado(vivo, sessao, passo.id);
+  // O que aparece no celular: a resposta revelada, a não ser que o líder tenha escondido (os pontos continuam).
+  const rev = reveladoVisivel(vivo, sessao, passo.id);
+  // Revelada (mesmo escondida depois): a resposta do membro fica travada.
+  const travada = !!revelado(vivo, sessao, passo.id);
   const res = resultadoPasso(passo, tema.id, sessao, vivo, docs, undefined, z);
+  const acertouVisivel = passo.tipo === "alternativas" && !rev ? null : res.acertou;
   const [texto, setTexto] = useState(res.resposta?.t ?? "");
   const comemorou = useRef(false);
 
   // Comemora uma vez quando aparece o acerto.
   useEffect(() => {
-    if (res.acertou && res.pontos > 0 && !comemorou.current) {
+    if (acertouVisivel && res.pontos > 0 && !comemorou.current) {
       comemorou.current = true;
       tocar("conquista");
       vibrar([40, 30, 80]);
       confete({ quantidade: 70 });
     }
-  }, [res.acertou, res.pontos]);
+  }, [acertouVisivel, res.pontos]);
 
   const enviarTexto = () => {
     const t = texto.trim();
@@ -239,7 +244,7 @@ function PassoMembro({
                     role="radio"
                     aria-checked={escolhida}
                     className={`alternativa ${classe}`}
-                    disabled={!!rev}
+                    disabled={travada}
                     onClick={() => {
                       Acoes.responder(m, tema.id, passo.id, { o: i });
                       tocar("toque");
@@ -253,7 +258,7 @@ function PassoMembro({
                   </button>
                 );
               })}
-              {!rev && (
+              {!travada && (
                 <p className="dica centro">
                   {res.resposta?.o !== undefined ? (
                     <>
@@ -281,15 +286,15 @@ function PassoMembro({
                 maxLength={Acoes.MAX_RESPOSTA}
                 rows={3}
                 placeholder="Escreva a sua resposta"
-                disabled={!!rev}
+                disabled={travada}
                 aria-label="Sua resposta"
               />
-              {!rev && (
+              {!travada && (
                 <button className="botao primario" disabled={!texto.trim() || texto.trim() === res.resposta?.t}>
                   <Send size={16} /> {res.resposta?.t ? "Atualizar resposta" : "Enviar resposta"}
                 </button>
               )}
-              {res.resposta?.t && !rev && <p className="dica">Enviada. Você pode mudar até o líder revelar.</p>}
+              {res.resposta?.t && !travada && <p className="dica">Enviada. Você pode mudar até o líder revelar.</p>}
             </form>
           )}
 
@@ -301,7 +306,7 @@ function PassoMembro({
           )}
 
           {(passo.tipo === "alternativas" || passo.tipo === "livre") && passo.pontos > 0 && (
-            <ResultadoPergunta acertou={res.acertou} pontos={passo.pontos} revelado={!!rev} tipo={passo.tipo} respondeu={!!res.resposta} />
+            <ResultadoPergunta acertou={acertouVisivel} pontos={passo.pontos} revelado={!!rev} tipo={passo.tipo} respondeu={!!res.resposta} />
           )}
         </>
       )}
@@ -339,7 +344,7 @@ function ResultadoPergunta({
 function ResumoTema({ tema, sessao, vivo, docs, z }: { tema: Tema; sessao: string | null; vivo: Vivo; docs: DocsDoMembro; z: number }) {
   const resultados = tema.passos
     .filter((p) => p.tipo !== "texto")
-    .map((p) => ({ p, r: resultadoPasso(p, tema.id, sessao, vivo, docs, undefined, z), rev: revelado(vivo, sessao, p.id) }));
+    .map((p) => ({ p, r: resultadoPasso(p, tema.id, sessao, vivo, docs, undefined, z), rev: reveladoVisivel(vivo, sessao, p.id) }));
   const total = resultados.reduce((s, x) => s + (x.r.acertou ? x.r.pontos : 0), 0);
   return (
     <div className="resumo-tema surgir">

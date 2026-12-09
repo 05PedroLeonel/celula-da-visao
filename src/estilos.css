@@ -3915,6 +3915,213 @@ button.linha-placar:hover {
   padding-top: 10px;
   border-top: 1px solid #1f1f1f;
 }
+/* líder: cartão do tema, turma, quem falta e roteiro do tema */
+.cartao-conduzir-textos small.cartao-conduzir-agora {
+  display: block;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.progresso-partes {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: #262626;
+  overflow: hidden;
+}
+.progresso-partes span {
+  display: block;
+  height: 100%;
+  width: calc(var(--p) * 100%);
+  background: var(--verde);
+  border-radius: inherit;
+}
+.turma-online {
+  margin-left: 4px;
+  color: var(--texto-3);
+  font-size: 14px;
+  font-weight: 500;
+}
+.busca-pessoas {
+  position: relative;
+  display: block;
+}
+.busca-pessoas svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-3);
+  pointer-events: none;
+}
+.busca-pessoas input {
+  padding-left: 40px;
+  border-radius: 999px;
+}
+.botao.alinhar-inicio {
+  align-self: flex-start;
+}
+.ver-todas {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--verde);
+  font: 600 14px var(--fonte);
+  cursor: pointer;
+}
+.ver-todas:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.faltam {
+  border: 1px solid #262626;
+  border-radius: 14px;
+  padding: 0 12px;
+  background: #0b0b0b;
+}
+.faltam > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 0;
+  color: var(--texto-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.faltam > summary::-webkit-details-marker {
+  display: none;
+}
+.faltam[open] > summary {
+  color: var(--texto);
+}
+.faltam .gente-lista {
+  padding-bottom: 12px;
+}
+.selo-escondida {
+  color: var(--texto-2);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.roteiro-tema {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.roteiro-tema-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.roteiro-tema-topo .secao-titulo {
+  margin: 0;
+}
+.roteiro-partes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.roteiro-parte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #222;
+  background: #0d0d0d;
+}
+.roteiro-parte.agora {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 1px var(--verde-brilho);
+}
+.roteiro-parte.passou .roteiro-textos strong {
+  color: var(--texto-2);
+}
+.roteiro-numero {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid var(--borda-forte);
+  color: var(--texto-2);
+}
+.roteiro-parte.agora .roteiro-numero {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #000;
+}
+.roteiro-parte.passou .roteiro-numero {
+  border-color: transparent;
+  color: var(--verde);
+}
+.roteiro-textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.roteiro-textos small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.roteiro-agora {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #000;
+  background: var(--verde);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.roteiro-textos strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.roteiro-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--texto-3);
+  font-size: 13px;
+}
+.roteiro-numeros span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.roteiro-numeros .ok {
+  color: var(--verde);
+}
+.roteiro-parte > .botao {
+  flex: none;
+}
+
 .navegacao-conduzir {
   display: flex;
   justify-content: space-between;

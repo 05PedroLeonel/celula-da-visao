@@ -42,6 +42,8 @@ import {
   placarPorGrupo,
   pontuacao,
   ranking,
+  escondida,
+  reveladoVisivel,
   statusNoTema,
   type VisaoMembro,
   type Vivo,
@@ -282,6 +284,29 @@ test("pontos: alternativa só vale depois de revelada; livre quando o líder mar
   // "Nova Célula da Visão" depois disso: nada vale mais
   const ana3 = pontuacao("ana", [tema], new Map([["espirito", montarVivo(vivoDoc, 5000)]]), aprov, { priv: privAna, lider: liderAna }, semGab, 5000);
   assert.equal(ana3.pts, 0);
+});
+
+test("esconder todas as respostas: somem dos celulares, os pontos ficam, o que vier depois aparece", () => {
+  const aprov = doc({ "ap:espirito:ana": { s: "s1" } });
+  const privAna = doc({ [`r:espirito:${alt1.id}`]: { o: gab.certa[alt1.id] } });
+  const base = { s: { id: "s1", n: 1 }, estado: "aovivo" };
+  const d: Doc = {
+    ...doc(base, 1000),
+    ...doc({ [`rev:s1:${alt1.id}`]: { c: gab.certa[alt1.id] } }, 1100),
+    ...doc({ "oc:s1": { h: 1 } }, 1200),
+    ...doc({ [`rev:s1:${alt2.id}`]: { c: gab.certa[alt2.id] } }, 1300),
+  };
+  const v = montarVivo(d, Z);
+  assert.equal(reveladoVisivel(v, "s1", alt1.id), undefined, "revelada antes de esconder: some");
+  assert.ok(escondida(v, "s1", v.revelados.get(`s1:${alt1.id}`)));
+  assert.equal(reveladoVisivel(v, "s1", alt2.id)?.c, gab.certa[alt2.id], "revelada depois: aparece");
+  const pts = pontuacao("ana", [tema], new Map([["espirito", v]]), aprov, { priv: privAna }, new Map(), Z);
+  assert.equal(pts.pts, 10, "os pontos continuam valendo");
+  // Mostrar de novo
+  const v2 = montarVivo({ ...d, ...doc({ "oc:s1": null }, 1400) }, Z);
+  assert.equal(reveladoVisivel(v2, "s1", alt1.id)?.c, gab.certa[alt1.id]);
+  // Outra turma não é afetada
+  assert.equal(escondida(v, "s2", { t: 1100 }), false);
 });
 
 test("placar, empates, vencedor por grupo e sorteio equilibrado", () => {

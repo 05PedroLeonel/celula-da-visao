@@ -62,6 +62,8 @@ export function Painel() {
   const salva = A.ler<Aba>("abaLider");
   const [aba, setAba] = useState<Aba>(ABAS.some((a) => a.id === salva) ? (salva as Aba) : "conduzir");
   const [membro, setMembro] = useState<string | null>(null);
+  // Tocar de novo em "Conduzir" volta para a lista dos temas.
+  const [reinicioConduzir, setReinicioConduzir] = useState(0);
   const [sair, setSair] = useState(false);
   const [duvidas, setDuvidas] = useState(false);
   const online = membros.filter((x) => m.estaOnline(x.pid)).length;
@@ -93,13 +95,17 @@ export function Painel() {
 
   const trocarAba = (a: Aba) => {
     tocar("toque");
+    if (a === "conduzir" && aba === "conduzir") {
+      A.apagar("conduzindo");
+      setReinicioConduzir((n) => n + 1);
+    }
     A.gravar("abaLider", a);
     setAba(a);
     window.scrollTo({ top: 0 });
   };
 
   let corpo: ReactNode;
-  if (aba === "conduzir") corpo = <Conduzir abrirMembro={setMembro} irPara={trocarAba} />;
+  if (aba === "conduzir") corpo = <Conduzir key={reinicioConduzir} abrirMembro={setMembro} irPara={trocarAba} />;
   else if (aba === "inscricoes") corpo = <Inscricoes abrirMembro={setMembro} />;
   else if (aba === "temas") corpo = <Temas />;
   else if (aba === "grupos") corpo = <GruposLider abrirMembro={setMembro} />;

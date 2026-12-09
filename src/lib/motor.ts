@@ -101,6 +101,8 @@ export class Motor {
   private readonly urls: string[];
   private readonly arm: string;
   private brutos = new Map<string, Bruto>();
+  /** Endereço do site de onde veio a gênese (para buscar de novo quando o aparelho vira líder). */
+  private baseGenese: string | null = null;
   private relay: Relay | null = null;
   private vistos: Set<string>[] = [];
   private sujos: Set<string>[] = [];
@@ -939,6 +941,9 @@ export class Motor {
     A.gravar(`${this.arm}.lider`, r.segredos);
     A.gravar(`${this.arm}.cofre`, r.indice);
     await this.definirPapel("lider");
+    // O gabarito da gênese só abre com a chave dos líderes: busca de novo agora que dá para abrir
+    // (sem isso, numa célula nova ou com os relays vazios, o líder ficaria sem a alternativa certa).
+    if (this.baseGenese) void this.buscarGenese(this.baseGenese);
     return "ok";
   }
 
@@ -956,6 +961,7 @@ export class Motor {
       A.gravar(`${this.arm}.lider`, s);
       A.gravar(`${this.arm}.cofre`, -1); // -1 = entrou com a senha pessoal (não com uma senha desta sala)
       await this.definirPapel("lider");
+      if (this.baseGenese) void this.buscarGenese(this.baseGenese);
       return true;
     }
     return false;
@@ -1074,6 +1080,7 @@ export class Motor {
 
   /** Sempre confere a gênese publicada no site: ela pode ter mudado (ex.: senhas de líder novas). */
   async buscarGenese(base: string): Promise<void> {
+    this.baseGenese = base;
     try {
       const r = await fetch(new URL(`celulas/${this.celula.id}.json`, base), { cache: "no-cache" });
       if (r.ok) await this.carregarGenese((await r.json()) as Record<string, unknown>);

@@ -205,6 +205,21 @@ export function esconderRevelacao(m: Motor, temaId: string, passoId: string): vo
   if (v.sessao) m.escrever(m.t.vivo(temaId), { [`rev:${v.sessao}:${passoId}`]: null });
 }
 
+/**
+ * "Esconder todas as respostas": as respostas reveladas até agora somem dos celulares desta turma
+ * (pergunta da vez e resumo do fim). Os pontos continuam; o que for revelado depois aparece normalmente.
+ */
+export function esconderTodas(m: Motor, temaId: string): void {
+  const v = vivoAtual(m, temaId);
+  if (v.sessao) m.escrever(m.t.vivo(temaId), { [`oc:${v.sessao}`]: { h: 1 } });
+}
+
+/** Mostra de novo as respostas que o líder escondeu. */
+export function mostrarTodas(m: Motor, temaId: string): void {
+  const v = vivoAtual(m, temaId);
+  if (v.sessao) m.escrever(m.t.vivo(temaId), { [`oc:${v.sessao}`]: null });
+}
+
 export function encerrar(m: Motor, temaId: string): void {
   m.escrever(m.t.vivo(temaId), { estado: "fim" });
 }
