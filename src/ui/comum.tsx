@@ -86,7 +86,7 @@ export function Personagem({
     >
       <span className={`personagem-figura ${foto ? "com-foto" : ""}`}>
         {foto ? (
-          <img src={foto} alt="" className="personagem-foto" draggable={false} />
+          <img src={foto} alt="" className="personagem-foto" draggable={false} loading="lazy" decoding="async" />
         ) : (
           <svg viewBox="0 0 40 48" aria-hidden="true">
             <circle cx="20" cy="11" r="9" />
