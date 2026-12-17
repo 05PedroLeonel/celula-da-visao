@@ -9,6 +9,7 @@ import { useAvisar } from "../ui/comum";
 import { useGrupos, useMotor, usePlacar, useProgramacao } from "../ui/contexto";
 import { confete, tocar } from "../ui/efeitos";
 import { ListaPlacar, PlacarGrupos, Podio } from "../ui/placar";
+import { Faixas } from "../ui/marca";
 
 export function PlacarLider({ abrirMembro }: { abrirMembro: (pid: string) => void }) {
   const m = useMotor();
@@ -78,6 +79,7 @@ export function PlacarLider({ abrirMembro }: { abrirMembro: (pid: string) => voi
       {podio &&
         createPortal(
           <div className="tela-podio" role="dialog" aria-modal="true" aria-label="Pódio">
+            <Faixas />
             <button className="modal-fechar" aria-label="Fechar" onClick={() => setPodio(null)}>
               <X size={22} />
             </button>

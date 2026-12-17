@@ -35,7 +35,17 @@ export interface Grupos {
   de: Map<string, string>;
 }
 
-export const CORES_GRUPO = ["#17A865", "#3B82F6", "#FFB648", "#FF7A59", "#8B5CF6", "#EC4899", "#2BB3B1", "#9E9E9E"];
+export const CORES_GRUPO = ["#3DB876", "#FFFFFF", "#5FD3E8", "#FFD166", "#FF8A65", "#B39DDB", "#94DBB5", "#9E9E9E"];
+
+/** Cores já guardadas nas salas que mudaram de tom (o verde neon antigo e o azul-marinho de um teste). */
+const CORES_ANTIGAS: Record<string, string> = {
+  "#00E067": "#3DB876",
+  "#7DFFB6": "#94DBB5",
+  "#0B1F4A": "#3DB876",
+};
+
+/** A cor que aparece na tela (troca as cores antigas pelas novas, sem mexer no que está guardado). */
+export const corVisivel = (cor: string): string => CORES_ANTIGAS[cor.toUpperCase()] ?? cor;
 
 export function montarGrupos(doc: Doc | undefined): Grupos {
   const ativo = valor<boolean>(doc, "ativo") === true;
@@ -48,7 +58,7 @@ export function montarGrupos(doc: Doc | undefined): Grupos {
       lista.push({
         id: x.id,
         nome: typeof x.nome === "string" && x.nome.trim() ? x.nome.slice(0, 30) : "Grupo",
-        cor: typeof x.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(x.cor) ? x.cor : CORES_GRUPO[lista.length % CORES_GRUPO.length],
+        cor: typeof x.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(x.cor) ? corVisivel(x.cor) : CORES_GRUPO[lista.length % CORES_GRUPO.length],
       });
     }
   }
@@ -194,7 +204,7 @@ export function montarMembro(pid: string, perfil: Doc | undefined, z: number, gr
   return {
     pid,
     nome: typeof p?.nome === "string" && p.nome.trim() ? p.nome.slice(0, 24) : "Sem nome",
-    cor: typeof p?.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(p.cor) ? p.cor : "#0B1F4A",
+    cor: typeof p?.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(p.cor) ? corVisivel(p.cor) : "#3DB876",
     foto: fotoValida(valor(perfil, "foto")),
     criadoEm: typeof p?.criadoEm === "number" ? p.criadoEm : 0,
     visto: valor<number>(perfil, "visto"),

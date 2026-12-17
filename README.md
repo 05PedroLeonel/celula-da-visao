@@ -8,11 +8,11 @@ Site: https://05pedroleonel.github.io/celula-da-visao/
 
 ## Navegação
 
-O visual e a navegação são os mesmos da **Gestão da Célula**: fundo claro, azul-marinho e destaque em amarelo.
+A navegação é a mesma da **Gestão da Célula**. O visual continua no estilo da Central, em cinza-escuro com verde suave.
 
 - **Página inicial**: explica o encontro e traz **Entrar como membro**, **Entrar em sala**, **Criar sala** e, no
   alto, **Sou líder**. As salas já usadas no celular aparecem primeiro.
-- **Topo azul-marinho**: a seta **‹** volta para a página inicial do site; o **nome da sala** volta para o início
+- **Topo**: a seta **‹** volta para a página inicial do site; o **nome da sala** volta para o início
   da sala; no canto ficam a conexão, os pontos e o **perfil** (no painel, **?** abre as Dúvidas, o selo "Líder" e
   a coroa para Ajustes).
 - **Abas embaixo**: o membro tem **Temas**, **Placar** e **Perfil**; o líder tem **Conduzir**, **Inscrições**,

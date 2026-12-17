@@ -9,7 +9,7 @@ import { CORES_PERSONAGEM, estilo, Modal, Personagem, useAvisar } from "../ui/co
 import { useMotor, useSala, useVersao } from "../ui/contexto";
 import { tocar } from "../ui/efeitos";
 import { Topo, TituloTela } from "../ui/casca";
-import { StatusConexao } from "../ui/marca";
+import { Faixas, StatusConexao } from "../ui/marca";
 import { comprimirImagem } from "../ui/imagem";
 import { conferirNaPadrao, ehCelulaPadrao, irParaInicio } from "../ui/navegacao";
 import { CamposSenhaLider, useSenhaLider, type ResultadoSenha } from "../ui/senhaLider";
@@ -17,12 +17,16 @@ import { Sobre } from "./Sobre";
 
 export function Titulo() {
   return (
-    <section className="entrada-heroi">
-      <h1>Quem somos e para onde vamos</h1>
-      <p>
-        O encontro em que a célula para para falar de identidade, propósito e organização, como um workshop. Cada um
-        participa pelo próprio celular.
-      </p>
+    <section className="hero-caminho entrada-heroi">
+      <Faixas compacto />
+      <div className="hero-caminho-conteudo">
+        <small>QUEM SOMOS E PARA ONDE VAMOS</small>
+        <h1>Célula da Visão</h1>
+        <p>
+          O encontro em que a célula para para falar de identidade, propósito e organização, como um workshop. Cada um
+          participa pelo próprio celular.
+        </p>
+      </div>
     </section>
   );
 }
