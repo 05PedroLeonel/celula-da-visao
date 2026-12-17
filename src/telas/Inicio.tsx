@@ -37,12 +37,34 @@ import { CamposSala } from "../ui/camposSala";
 import { Modal } from "../ui/comum";
 import { tocar, vibrar } from "../ui/efeitos";
 import { Marca } from "../ui/marca";
+import { MenuSite } from "../ui/menuSite";
+import { DUVIDAS_MEMBRO } from "./Duvidas";
 import { celulaPadrao, conferirNaPadrao, irParaSala, relays } from "../ui/navegacao";
 import { CamposSenhaLider, useSenhaLider } from "../ui/senhaLider";
 import { Titulo } from "./Entrada";
 import { Sobre } from "./Sobre";
 
 const VAZIA: IdentidadeSala = { celula: "", setor: "", unidade: "" };
+
+/** Menu: como funciona para o membro. */
+const COMO_FUNCIONA = [
+  "Entre na sala da sua célula pelo QR Code que o líder mostrar, ou em Entrar em sala, com o nome da célula e a senha.",
+  "Veja os temas e toque em “Quero participar” nos que você escolher.",
+  "Quando o líder liberar e começar, toque no aviso “Ao vivo agora”: o tema abre no seu celular.",
+  "Responda as perguntas. Os pontos vão para o placar (e para o seu grupo, se tiver).",
+];
+
+/** Menu: dúvidas da página inicial, além das dúvidas de membro. */
+const DUVIDAS_EXTRAS = [
+  {
+    p: "Quero experimentar antes",
+    r: "Toque em Testar como membro, na página inicial. É uma sala de teste, aberta para todo mundo.",
+  },
+  {
+    p: "Sou líder: como crio a sala da minha célula?",
+    r: "Em Criar sala, com a senha de líder que você recebeu. Você escolhe o nome da célula, a senha dos membros e a senha de líder da sala, e monta os temas do jeito da sua célula.",
+  },
+];
 /** Salas criadas com a senha geral duram 3 dias. */
 export const DURACAO_TEMPORARIA = 3 * 24 * 60 * 60 * 1000;
 type TipoCriador = "pessoal" | "geral";
@@ -56,11 +78,21 @@ export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
 
   return (
     <div className="entrada">
-      <header className="entrada-topo">
-        <Marca />
+      <header className="entrada-topo cabecalho-site">
+        <div className="cabecalho-esquerda">
+          <MenuSite
+            atual="visao"
+            nome="Célula da Visão"
+            aoSouLider={() => setLider(true)}
+            aoSobre={() => setSobre(true)}
+            comoFunciona={COMO_FUNCIONA}
+            duvidas={[...DUVIDAS_MEMBRO, ...DUVIDAS_EXTRAS]}
+          />
+          <Marca />
+        </div>
         {padrao && (
-          <button className="botao contorno pequeno" onClick={() => setLider(true)}>
-            <KeyRound size={16} /> Sou líder
+          <button type="button" className="botao-sou-lider" onClick={() => setLider(true)}>
+            <KeyRound size={16} aria-hidden /> Sou líder
           </button>
         )}
       </header>

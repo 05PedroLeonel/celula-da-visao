@@ -8,7 +8,8 @@ interface Item {
   r: ReactNode;
 }
 
-const MEMBRO: Item[] = [
+/** Dúvidas de membro (também aparecem no menu da página inicial). */
+export const DUVIDAS_MEMBRO: Item[] = [
   {
     p: "O que é a Célula da Visão?",
     r: "É o encontro em que a célula para para falar de quem somos, por que fazemos o que fazemos e como vamos nos organizar. O site deixa esse momento mais interativo: cada tema tem textos e perguntas que aparecem no seu celular enquanto o líder conduz.",
@@ -170,7 +171,7 @@ const LIDER: Item[] = [
 
 export function Duvidas({ aberto, aoFechar, lider }: { aberto: boolean; aoFechar: () => void; lider?: boolean }) {
   const [aba, setAba] = useState<"membro" | "lider">(lider ? "lider" : "membro");
-  const lista = aba === "lider" ? LIDER : MEMBRO;
+  const lista = aba === "lider" ? LIDER : DUVIDAS_MEMBRO;
   return (
     <Folha aberta={aberto} aoFechar={aoFechar} titulo="Dúvidas">
       <div className="duvidas">

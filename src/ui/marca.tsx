@@ -33,9 +33,9 @@ export function IconeMarca({ tamanho = 40 }: { tamanho?: number }) {
 
 export function Marca({ pequena }: { pequena?: boolean }) {
   return (
-    <span className={`marca ${pequena ? "pequena" : ""}`} aria-label="Célula da Visão">
+    <span className={`marca ${pequena ? "pequena" : ""}`}>
       <span className="marca-ponto" aria-hidden="true" />
-      visão
+      Célula da Visão
     </span>
   );
 }

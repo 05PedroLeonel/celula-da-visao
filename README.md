@@ -6,6 +6,13 @@ interativo, como um workshop, com cada pessoa no próprio celular.
 
 Site: https://05pedroleonel.github.io/celula-da-visao/
 
+## Cabeçalho e menu
+
+Na página inicial, o cabeçalho é igual em todos os sites: **menu (três linhas)** e o **nome do site** de um lado,
+**Sou líder** no outro canto. O menu tem **Sou líder**, **Área interativa** (uma pasta com todos os sites, para
+navegar entre eles: `src/lib/sites.ts`), **Como funciona para o membro**, **Dúvidas** e **Sobre e privacidade**.
+Site novo: um item a mais em `src/lib/sites.ts`, em cada um dos sites.
+
 ## Navegação
 
 A navegação é a mesma da **Gestão da Célula**. O visual continua no estilo da Central, em cinza-escuro com verde suave.
