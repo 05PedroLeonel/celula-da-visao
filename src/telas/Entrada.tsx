@@ -1,8 +1,8 @@
 // Tela de entrada: o membro coloca o nome, escolhe a cor do personagem e, se quiser, uma foto.
-// Líderes entram por "Sou líder" (aqui, na barra do membro ou no perfil): na célula padrão com a
-// senha pessoal; nas salas criadas, com a senha pessoal de qualquer líder da célula (se a sala foi
-// liberada para eles) ou com a senha de líder da sala. Qualquer pessoa da sala que tenha a senha
-// abre o painel, mesmo quem já entrou como membro.
+// Líderes entram por "Sou líder" (aqui, na barra do membro ou no perfil), com a senha de líder desta
+// sala: a senha de uma sala não abre a de outra (na sala de teste, a senha pessoal de líder). A senha
+// geral não abre painel nenhum: ela só cria salas temporárias. Qualquer pessoa da sala que tenha a
+// senha abre o painel, mesmo quem já entrou como membro.
 import { Camera, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CORES_PERSONAGEM, estilo, Modal, Personagem, useAvisar } from "../ui/comum";

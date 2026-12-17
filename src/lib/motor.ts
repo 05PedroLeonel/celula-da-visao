@@ -13,6 +13,7 @@ import {
   abrirAlgumCofreGeral,
   abrirCofreCelula,
   chaveDaCelula,
+  type CacheCofres,
   cofresCelulaDe,
   cofresDe,
   cofresGeraisDe,
@@ -20,6 +21,7 @@ import {
   fecharCofreCelula,
   fecharCofreGeral,
   pidDe,
+  salDosCofres,
   type Celula,
   type ChavesPublicasLider,
   type LideresDe,
@@ -935,8 +937,12 @@ export class Motor {
     const cofres = cofresDe(cfg);
     const lk = this.chavesPublicasLider();
     if (!cofres.length || !lk) return "sem-config";
-    const r = await abrirAlgumCofre(this.celula, cofres, senha, lk);
-    if (!r) return (await abrirAlgumCofreGeral(this.celula, cofresGeraisDe(cfg), senha)) ? "geral" : "senha";
+    const cache: CacheCofres = new Map();
+    const [r, geral] = await Promise.all([
+      abrirAlgumCofre(this.celula, cofres, senha, lk, cache),
+      abrirAlgumCofreGeral(this.celula, cofresGeraisDe(cfg), senha, cache),
+    ]);
+    if (!r) return geral ? "geral" : "senha";
     this.lider = r.segredos;
     A.gravar(`${this.arm}.lider`, r.segredos);
     A.gravar(`${this.arm}.cofre`, r.indice);
@@ -1010,7 +1016,7 @@ export class Motor {
     if (!this.lider) throw new Error("Só líderes");
     const cofres = cofresDe(this.docs.get(this.t.cfg));
     const indice = A.ler<number>(`${this.arm}.cofre`);
-    const novo = await fecharCofre(this.celula, this.lider, nova);
+    const novo = await fecharCofre(this.celula, this.lider, nova, salDosCofres(cofres));
     if (typeof indice === "number" && indice >= 0 && indice < cofres.length) cofres[indice] = novo;
     else {
       cofres.push(novo);
@@ -1027,14 +1033,15 @@ export class Motor {
   /** Cadastra (ou troca) a senha geral: substitui as anteriores. */
   async definirSenhaGeral(nova: string | null): Promise<void> {
     if (!this.lider) throw new Error("Só líderes");
-    this.escrever(this.t.cfg, { gerais: nova ? [await fecharCofreGeral(this.celula, nova)] : [] });
+    const sal = salDosCofres(cofresDe(this.docs.get(this.t.cfg)));
+    this.escrever(this.t.cfg, { gerais: nova ? [await fecharCofreGeral(this.celula, nova, sal)] : [] });
   }
 
   /** Cadastra mais uma senha de líder. */
   async adicionarSenha(nova: string): Promise<void> {
     if (!this.lider) throw new Error("Só líderes");
     const cofres = cofresDe(this.docs.get(this.t.cfg));
-    cofres.push(await fecharCofre(this.celula, this.lider, nova));
+    cofres.push(await fecharCofre(this.celula, this.lider, nova, salDosCofres(cofres)));
     this.escrever(this.t.cfg, { vaults: cofres, vault: null });
   }
 

@@ -14,6 +14,7 @@ import {
   abrirAlgumCofre,
   abrirAlgumCofreGeral,
   chaveDaCelula,
+  type CacheCofres,
   cofresDe,
   cofresGeraisDe,
   type Celula,
@@ -60,9 +61,14 @@ export async function senhaDeLider(celula: Celula, cfg: Doc | null, senha: strin
   const cofres = cofresDe(cfg ?? undefined);
   const lk = valor<ChavesPublicasLider>(cfg ?? undefined, "lkeys");
   if (!cfg || !cofres.length || !lk) return { status: "sem-config" };
-  const r = await abrirAlgumCofre(celula, cofres, senha, lk);
+  // As senhas pessoais e a geral são conferidas juntas: com o mesmo sal, a senha é derivada uma vez só.
+  const cache: CacheCofres = new Map();
+  const [r, geral] = await Promise.all([
+    abrirAlgumCofre(celula, cofres, senha, lk, cache),
+    abrirAlgumCofreGeral(celula, cofresGeraisDe(cfg), senha, cache),
+  ]);
   if (r) return { status: "ok", segredos: r.segredos, indice: r.indice };
-  return (await abrirAlgumCofreGeral(celula, cofresGeraisDe(cfg), senha)) ? { status: "geral" } : { status: "senha" };
+  return geral ? { status: "geral" } : { status: "senha" };
 }
 
 /** Mensagens retidas de um tópico nos relays (no máximo uma por relay). */

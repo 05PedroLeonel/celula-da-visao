@@ -73,6 +73,7 @@ A navegação é a mesma da **Gestão da Célula**. O visual continua no estilo 
 - **Senha geral** (líder central): o cofre dela não tem chave nenhuma. Ela **não abre o painel**; só libera criar
   **salas temporárias**, que duram **3 dias**. Depois de vencer, a sala não é mais encontrada e some dos celulares e
   dos relays.
+- Os cofres usam o mesmo sal: a conferência deriva a senha uma vez só, mesmo com muitas senhas de líder.
 - Toda sala criada tem a sua **senha de líder da sala**, separada da senha que liberou a criação: só ela abre o
   painel da sala (a senha de uma sala não abre a de outra) e é ela que se passa para os outros líderes. Vários líderes usam o painel ao mesmo tempo, e em
   Ajustes dá para cadastrar uma senha para cada um. A **senha da sala** (dos membros) é outra, também separada.
