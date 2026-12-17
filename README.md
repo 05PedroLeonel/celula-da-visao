@@ -6,6 +6,19 @@ interativo, como um workshop, com cada pessoa no próprio celular.
 
 Site: https://05pedroleonel.github.io/celula-da-visao/
 
+## Navegação
+
+O visual e a navegação são os mesmos da **Gestão da Célula**: fundo claro, azul-marinho e destaque em amarelo.
+
+- **Página inicial**: explica o encontro e traz **Entrar como membro**, **Entrar em sala**, **Criar sala** e, no
+  alto, **Sou líder**. As salas já usadas no celular aparecem primeiro.
+- **Topo azul-marinho**: a seta **‹** volta para a página inicial do site; o **nome da sala** volta para o início
+  da sala; no canto ficam a conexão, os pontos e o **perfil** (no painel, **?** abre as Dúvidas, o selo "Líder" e
+  a coroa para Ajustes).
+- **Abas embaixo**: o membro tem **Temas**, **Placar** e **Perfil**; o líder tem **Conduzir**, **Inscrições**,
+  **Temas**, **Grupos**, **Placar** e **Ajustes**.
+- O botão voltar do celular também funciona dentro da sala.
+
 ## Como funciona
 
 **Temas (como num workshop)**
@@ -20,11 +33,12 @@ Site: https://05pedroleonel.github.io/celula-da-visao/
 
 1. Entra na sala, coloca o nome, escolhe a cor do personagem e, se quiser, uma **foto**.
 2. Na **programação**, vê os temas e toca em **Quero participar**. A inscrição fica aguardando o líder.
-3. Quando o líder aprova, aparece o aviso verde; o tema abre no celular e acompanha o que o líder está mostrando.
+3. Quando o líder aprova e começa, aparece o aviso **Ao vivo agora** no topo da programação; o tema abre no celular
+   e acompanha o que o líder está mostrando.
 4. Nas perguntas com alternativas, escolhe no celular e vê se acertou quando o líder revela. Na resposta livre,
    escreve e o líder marca.
-5. O **perfil** (toque no personagem) tem nome, cor, foto, pontos, **Dúvidas** (com "onde fica cada coisa"),
-   o código para trocar de celular e a opção de trocar de sala.
+5. O **perfil** (aba Perfil ou o personagem no canto do topo) tem nome, cor, foto, pontos, **Dúvidas** (com "onde
+   fica cada coisa"), o código para trocar de celular e a opção de trocar de sala.
 
 **Líder (painel)**
 

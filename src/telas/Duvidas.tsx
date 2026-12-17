@@ -18,24 +18,25 @@ const MEMBRO: Item[] = [
     r: (
       <ul>
         <li>
-          <strong>Página principal (Programação):</strong> a lista de temas, com palestrante, horário e vagas.
+          <strong>Abas embaixo:</strong> <em>Temas</em> (a programação, com palestrante, horário e vagas), <em>Placar</em>{" "}
+          (aparece quando o líder libera) e <em>Perfil</em>.
         </li>
         <li>
-          <strong>Seu personagem (canto de cima, à direita):</strong> abre o seu perfil, com nome, cor, foto, pontos, estas
+          <strong>Seta ‹ no topo:</strong> volta para a página inicial do site. Tocar no nome da sala volta para os temas.
+        </li>
+        <li>
+          <strong>Seu personagem (canto de cima, à direita) ou a aba Perfil:</strong> nome, cor, foto, pontos, estas
           dúvidas, o código para trocar de celular e a opção de trocar de sala.
         </li>
         <li>
           <strong>Pontos (ao lado do personagem):</strong> quantos pontos você já fez.
         </li>
         <li>
-          <strong>Sou líder (no alto, ao lado dos pontos, e também no seu perfil):</strong> para os líderes da sala abrirem
-          o painel do líder com a senha de líder.
+          <strong>Sou líder (no seu perfil):</strong> para os líderes da sala abrirem o painel do líder com a senha de
+          líder.
         </li>
         <li>
-          <strong>Ver o placar:</strong> aparece na programação quando o líder libera.
-        </li>
-        <li>
-          <strong>Ao vivo agora:</strong> quando o líder te libera num tema, aparece um aviso verde no topo da programação.
+          <strong>Ao vivo agora:</strong> quando o líder te libera num tema, aparece o aviso “Ao vivo agora” no topo da programação.
         </li>
       </ul>
     ),
@@ -78,7 +79,7 @@ const MEMBRO: Item[] = [
   },
   {
     p: "Sou líder e entrei como membro. Como abro o painel?",
-    r: "Toque em “Sou líder” (no alto da tela, ao lado dos pontos, ou no seu perfil) e digite a sua senha pessoal de líder da célula ou a senha de líder desta sala. O painel abre na hora e o seu personagem de membro continua guardado neste celular. Vários líderes podem usar o painel ao mesmo tempo.",
+    r: "Abra o seu perfil (aba Perfil ou o seu personagem no canto de cima), toque em “Sou líder: abrir o painel” e digite a sua senha pessoal de líder da célula ou a senha de líder desta sala. O painel abre na hora e o seu personagem de membro continua guardado neste celular. Vários líderes podem usar o painel ao mesmo tempo.",
   },
 ];
 
@@ -87,6 +88,10 @@ const LIDER: Item[] = [
     p: "Onde fica cada coisa no painel?",
     r: (
       <ul>
+        <li>
+          <strong>No topo:</strong> a seta ‹ volta para a página inicial do site, o <em>?</em> abre estas dúvidas e a
+          coroa abre os Ajustes. As abas ficam embaixo:
+        </li>
         <li>
           <strong>Conduzir:</strong> escolha um tema e conduza ao vivo: comece, passe as partes, revele respostas e marque acertos.
         </li>
@@ -134,7 +139,7 @@ const LIDER: Item[] = [
   },
   {
     p: "Mais de um líder pode usar o painel?",
-    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Para chamar outro líder, mande o link da sala: ele abre o link, toca em “Sou líder” (na tela de entrada ou, se já entrou como membro, no alto da tela ou no perfil) e digita a senha pessoal dele, se for líder da célula, ou a senha de líder da sala. Salas criadas antes podem ser liberadas para os líderes da célula em Ajustes, em “Líderes da célula”.",
+    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Para chamar outro líder, mande o link da sala: ele abre o link, toca em “Sou líder” (no alto da tela de entrada da sala ou, se já entrou como membro, no perfil) e digita a senha pessoal dele, se for líder da célula, ou a senha de líder da sala. Salas criadas antes podem ser liberadas para os líderes da célula em Ajustes, em “Líderes da célula”.",
   },
   {
     p: "Quais são as senhas?",

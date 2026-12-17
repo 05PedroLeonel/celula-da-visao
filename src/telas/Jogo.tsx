@@ -1,10 +1,10 @@
-// Casca do membro: barra de cima, programação (página inicial), tema ao vivo e placar.
-// "Sou líder" (na barra e no perfil): quem tem a senha de líder abre o painel daqui mesmo.
-import { KeyRound, LoaderCircle, Trophy, UserX } from "lucide-react";
+// Casca do membro (igual à Gestão da Célula): topo azul-marinho, abas embaixo (Temas, Placar, Perfil) e o tema ao vivo.
+// "Sou líder" (no perfil): quem tem a senha de líder abre o painel daqui mesmo.
+import { Layers, LoaderCircle, Trophy, UserRound, UserX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as Acoes from "../lib/acoes";
 import { placarPorGrupo, statusNoTema } from "../lib/visao";
-import { Cabecalho, Personagem, useAvisar } from "../ui/comum";
+import { Personagem, useAvisar } from "../ui/comum";
 import {
   useEu,
   useGrupos,
@@ -13,6 +13,7 @@ import {
   usePlacar,
   usePontuacao,
   useProgramacao,
+  useSala,
   useTemas,
   useVersao,
   useVivos,
@@ -20,17 +21,19 @@ import {
   vivoDe,
 } from "../ui/contexto";
 import { tocar, vibrar } from "../ui/efeitos";
-import { Marca, StatusConexao } from "../ui/marca";
+import { BarraAbas, Topo, TituloTela } from "../ui/casca";
+import { StatusConexao } from "../ui/marca";
 import { useNav } from "../ui/nav";
 import { ListaPlacar, PlacarGrupos } from "../ui/placar";
 import { Duvidas } from "./Duvidas";
 import { LoginLider } from "./Entrada";
-import { MeuPerfil } from "./MeuPerfil";
+import { TelaPerfil } from "./MeuPerfil";
 import { Programacao } from "./Programacao";
 import { Sobre } from "./Sobre";
 import { TemaAoVivo } from "./TemaAoVivo";
 
-type Tela = { t: "programacao" } | { t: "tema"; id: string } | { t: "placar" };
+type Tela = { t: "programacao" } | { t: "tema"; id: string } | { t: "placar" } | { t: "perfil" };
+type AbaMembro = "programacao" | "placar" | "perfil";
 
 export function Jogo() {
   const m = useMotor();
@@ -45,8 +48,8 @@ export function Jogo() {
   const pont = usePontuacao(eu?.pid);
   const placar = usePlacar();
   const nav = useNav<Tela>({ t: "programacao" });
+  const { nome: nomeSala } = useSala();
   const avisar = useAvisar();
-  const [perfil, setPerfil] = useState(false);
   const [sobre, setSobre] = useState(false);
   const [duvidas, setDuvidas] = useState(false);
   const [lider, setLider] = useState(false);
@@ -89,7 +92,7 @@ export function Jogo() {
       } else if (chave === "liberado:aovivo" && !(nav.atual.t === "tema" && nav.atual.id === t.id)) {
         tocar("nivel");
         vibrar([60, 40, 60]);
-        avisar({ texto: `Começou: “${t.titulo}”. Toque no aviso verde para entrar.`, tipo: "ok", duracao: 7000 });
+        avisar({ texto: `Começou: “${t.titulo}”. Toque no aviso “Ao vivo agora” para entrar.`, tipo: "ok", duracao: 7000 });
       }
     }
   }, [eu, temas, vivos, z, m, avisar, nav.atual]);
@@ -118,6 +121,17 @@ export function Jogo() {
 
   const pontos = pont?.pts ?? 0;
   const atual = nav.atual;
+  const aba: AbaMembro = atual.t === "placar" ? "placar" : atual.t === "perfil" ? "perfil" : "programacao";
+  const irAba = (t: AbaMembro) => {
+    tocar("toque");
+    if (t === atual.t) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (t === "programacao") nav.inicio();
+    else if (nav.profundidade > 1) nav.trocar({ t });
+    else nav.ir({ t });
+  };
   const temaAberto = atual.t === "tema" ? temas.find((t) => t.id === atual.id) : undefined;
   let corpo;
   if (atual.t === "tema" && temaAberto)
@@ -125,7 +139,7 @@ export function Jogo() {
   else if (atual.t === "placar")
     corpo = (
       <div className="tela-placar">
-        <Cabecalho titulo="Placar" sub="Pontos de todo mundo" voltar={nav.voltar} />
+        <TituloTela titulo="Placar" subtitulo="Pontos de todo mundo" />
         {prog.placarVisivel ? (
           <>
             {grupos.ativo && grupos.lista.length > 0 && (
@@ -145,40 +159,46 @@ export function Jogo() {
         )}
       </div>
     );
-  else
+  else if (atual.t === "perfil")
     corpo = (
-      <Programacao
-        dados={{ eu, membros, temas, vivos, prog, grupos, z, pontosPorTema: pont?.porTema ?? new Map() }}
-        abrirTema={(id) => nav.ir({ t: "tema", id })}
-        abrirPlacar={() => nav.ir({ t: "placar" })}
-      />
-    );
-
-  return (
-    <div className="jogo">
-      <header className="barra-jogador">
-        <Marca pequena />
-        <StatusConexao compacto />
-        <button className="botao contorno botao-sou-lider" onClick={() => setLider(true)} aria-label="Sou líder" title="Sou líder">
-          <KeyRound size={15} /> <span>Sou líder</span>
-        </button>
-        <span className="pontos-pilula" title="Seus pontos">
-          <b>{pontos}</b> pts
-        </span>
-        <button className="botao-perfil" onClick={() => setPerfil(true)} aria-label="Meu perfil">
-          <Personagem nome={eu.nome} cor={eu.cor} foto={eu.foto} tamanho={32} />
-        </button>
-      </header>
-      <main className="jogo-corpo">{corpo}</main>
-      <MeuPerfil
-        aberto={perfil}
-        aoFechar={() => setPerfil(false)}
+      <TelaPerfil
         eu={eu}
         pontos={pontos}
         grupos={grupos}
         abrirSobre={() => setSobre(true)}
         abrirDuvidas={() => setDuvidas(true)}
         abrirLider={() => setLider(true)}
+      />
+    );
+  else
+    corpo = (
+      <Programacao
+        dados={{ eu, membros, temas, vivos, prog, grupos, z, pontosPorTema: pont?.porTema ?? new Map() }}
+        abrirTema={(id) => nav.ir({ t: "tema", id })}
+        abrirPlacar={() => irAba("placar")}
+      />
+    );
+
+  return (
+    <div className="casca">
+      <Topo nome={nomeSala} aoNome={() => irAba("programacao")}>
+        <StatusConexao compacto />
+        <span className="pontos-pilula" title="Seus pontos">
+          <b>{pontos}</b> pts
+        </span>
+        <button type="button" className="topo-perfil" onClick={() => irAba("perfil")} aria-label="Meu perfil" title="Meu perfil">
+          <Personagem nome={eu.nome} cor={eu.cor} foto={eu.foto} tamanho={30} />
+        </button>
+      </Topo>
+      <main className="jogo-corpo">{corpo}</main>
+      <BarraAbas<AbaMembro>
+        abas={[
+          { id: "programacao", nome: "Temas", icone: Layers },
+          { id: "placar", nome: "Placar", icone: Trophy, aviso: prog.placarVisivel },
+          { id: "perfil", nome: "Perfil", icone: UserRound },
+        ]}
+        ativa={atual.t === "tema" ? null : aba}
+        aoTrocar={irAba}
       />
       <Duvidas aberto={duvidas} aoFechar={() => setDuvidas(false)} />
       <Sobre aberto={sobre} aoFechar={() => setSobre(false)} />

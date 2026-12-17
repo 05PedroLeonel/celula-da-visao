@@ -6,8 +6,26 @@ import type { Grupos, VisaoMembro } from "../lib/visao";
 import { Confirmar, CORES_PERSONAGEM, estilo, Folha, Personagem, useAvisar } from "../ui/comum";
 import { useMotor } from "../ui/contexto";
 import { prefs, salvarPrefs, tocar } from "../ui/efeitos";
+import { TituloTela } from "../ui/casca";
 import { irParaInicio } from "../ui/navegacao";
 import { EscolherFoto } from "./Entrada";
+
+/** Perfil como tela (aba "Perfil" do membro). */
+export function TelaPerfil(props: {
+  eu: VisaoMembro;
+  pontos: number;
+  grupos: Grupos;
+  abrirSobre: () => void;
+  abrirDuvidas: () => void;
+  abrirLider: () => void;
+}) {
+  return (
+    <div className="tela-perfil">
+      <TituloTela titulo="Meu perfil" subtitulo="Seu personagem, seus pontos e este celular" />
+      <MeuPerfil aberto comoTela aoFechar={() => undefined} {...props} />
+    </div>
+  );
+}
 
 export function MeuPerfil({
   aberto,
@@ -18,6 +36,7 @@ export function MeuPerfil({
   abrirSobre,
   abrirDuvidas,
   abrirLider,
+  comoTela,
 }: {
   aberto: boolean;
   aoFechar: () => void;
@@ -27,6 +46,8 @@ export function MeuPerfil({
   abrirSobre: () => void;
   abrirDuvidas: () => void;
   abrirLider: () => void;
+  /** sem a folha: o conteúdo vai direto na tela */
+  comoTela?: boolean;
 }) {
   const m = useMotor();
   const avisar = useAvisar();
@@ -47,9 +68,9 @@ export function MeuPerfil({
   const codigo = m.codigoRecuperacao() ?? "";
   const grupo = eu.grupo ? grupos.lista.find((g) => g.id === eu.grupo) : undefined;
 
-  return (
-    <Folha aberta={aberto} aoFechar={aoFechar} titulo="Meu perfil">
-      <div className="perfil">
+  const corpo = (
+    <>
+      <div className={`perfil${comoTela ? " perfil-tela" : ""}`}>
         <div className="perfil-topo">
           <Personagem nome={limpo || eu.nome} cor={cor} foto={eu.foto} tamanho={72} />
           <div>
@@ -195,6 +216,12 @@ export function MeuPerfil({
         }}
         aoCancelar={() => setTrocar(false)}
       />
+    </>
+  );
+  if (comoTela) return corpo;
+  return (
+    <Folha aberta={aberto} aoFechar={aoFechar} titulo="Meu perfil">
+      {corpo}
     </Folha>
   );
 }

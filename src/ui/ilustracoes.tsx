@@ -1,13 +1,13 @@
-// Ilustrações próprias para as capas dos temas e dos passos (estilo da Central: preto, verde, cinza e branco).
+// Ilustrações próprias para as capas dos temas e dos passos (azul-marinho, verde-água, sol e branco).
 // São desenhos simples em SVG, feitos aqui: não dependem de internet nem de imagens de terceiros.
 import { useId, type ReactNode } from "react";
 
-const V = "#00E067";
-const V2 = "#7DFFB6";
+const V = "#5FE0D3";
+const V2 = "#B8F2EA";
 const B = "#FFFFFF";
-const B2 = "#DADADA";
-const C = "#9E9E9E";
-const E = "#070707";
+const B2 = "#DCE3F2";
+const C = "#8FA0C8";
+const E = "#0B1F4A";
 
 export const ILUSTRACOES: Array<{ nome: string; rotulo: string }> = [
   { nome: "espirito", rotulo: "Espírito Santo" },
@@ -107,7 +107,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
     return (
       <g>
         {folhas}
-        <circle cx="190" cy="88" r="46" fill="#121212" stroke={V} strokeWidth="3" />
+        <circle cx="190" cy="88" r="46" fill="#10265a" stroke={V} strokeWidth="3" />
         <polygon points={estrela(190, 88, 38, 16)} fill={B} />
         <Brilho x={118} y={36} />
         <Brilho x={266} y={34} s={10} cor={V2} />
@@ -127,7 +127,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
     return (
       <g>
         {pessoas}
-        <ellipse cx="190" cy="92" rx="48" ry="45" fill="#1b1b1b" stroke={V} strokeWidth="3" />
+        <ellipse cx="190" cy="92" rx="48" ry="45" fill="#132c66" stroke={V} strokeWidth="3" />
         {pratos}
         <ellipse cx="184" cy="92" rx="13" ry="8" fill={B2} />
         <path d="M176 89h16M178 95h12" stroke={C} strokeWidth="1.5" />
@@ -155,7 +155,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
       <polygon points="168,64 156,80 172,78 182,86" fill={B} />
       <polygon points="178,150 244,84 310,150" fill={B} />
       <polygon points="244,84 232,98 248,96 256,104" fill={B2} />
-      <rect x="0" y="148" width="320" height="32" fill="#111" />
+      <rect x="0" y="148" width="320" height="32" fill="#0e2253" />
       <path d="M190 180c-10-10 30-14 18-24s-22-6-12-12" stroke={V2} strokeWidth="4" strokeDasharray="6 6" fill="none" strokeLinecap="round" />
     </g>
   ),
@@ -197,8 +197,8 @@ const DESENHOS: Record<string, () => ReactNode> = {
   ),
   semente: () => (
     <g>
-      <ellipse cx="190" cy="152" rx="92" ry="16" fill="#1c1c1c" />
-      <path d="M140 152c10-14 30-20 50-20s40 6 50 20z" fill="#2a2a2a" />
+      <ellipse cx="190" cy="152" rx="92" ry="16" fill="#15306e" />
+      <path d="M140 152c10-14 30-20 50-20s40 6 50 20z" fill="#1c3a80" />
       <path d="M190 140c0-26-4-44 2-64" stroke={V} strokeWidth="6" fill="none" strokeLinecap="round" />
       <path d="M190 106c-20-4-40-20-42-38 20 0 38 14 42 38z" fill={V} />
       <path d="M192 84c18-6 38-24 42-42-22 0-38 16-42 42z" fill={V2} />
@@ -208,7 +208,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
   ),
   bussola: () => (
     <g>
-      <circle cx="190" cy="94" r="58" fill="#111" stroke={B} strokeWidth="4" />
+      <circle cx="190" cy="94" r="58" fill="#0e2253" stroke={B} strokeWidth="4" />
       <circle cx="190" cy="94" r="46" fill="none" stroke={C} strokeWidth="1.5" strokeDasharray="3 6" />
       <path d="M190 40v10M190 138v10M136 94h10M234 94h10" stroke={B} strokeWidth="4" strokeLinecap="round" />
       <polygon points="190,52 202,94 178,94" fill={V} />
@@ -233,9 +233,9 @@ const DESENHOS: Record<string, () => ReactNode> = {
       <rect x="222" y="44" width="13" height="30" fill={C} />
       <polygon points="116,94 190,34 264,94" fill={V} />
       <rect x="134" y="88" width="112" height="64" fill={B} />
-      <path d="M178 152v-28a12 12 0 0 1 24 0v28z" fill="#1a1a1a" />
+      <path d="M178 152v-28a12 12 0 0 1 24 0v28z" fill="#132c66" />
       <rect x="148" y="102" width="20" height="18" rx="2" fill={V2} />
-      <rect x="212" y="102" width="20" height="18" rx="2" fill="#1a1a1a" />
+      <rect x="212" y="102" width="20" height="18" rx="2" fill="#132c66" />
       <path d={coracao(222, 111, 6)} fill={V} />
     </g>
   ),
@@ -253,7 +253,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
   ),
   musica: () => (
     <g>
-      <path d="M108 62h184M108 74h184M108 86h184M108 98h184M108 110h184" stroke="#2c2c2c" strokeWidth="2" />
+      <path d="M108 62h184M108 74h184M108 86h184M108 98h184M108 110h184" stroke="#1c3a80" strokeWidth="2" />
       <polygon points="181,52 248,40 248,52 181,64" fill={V} />
       <rect x="179" y="52" width="5" height="70" fill={V} />
       <rect x="243" y="40" width="5" height="70" fill={B} />
@@ -265,7 +265,7 @@ const DESENHOS: Record<string, () => ReactNode> = {
   ),
 };
 
-/** Ilustração da galeria (fundo preto com faixas verdes e o desenho do tema). */
+/** Ilustração da galeria (fundo azul-marinho com faixas verde-água e o desenho do tema). */
 export function Ilustracao({ nome, className = "" }: { nome: string; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const desenho = DESENHOS[nome] ?? DESENHOS.visao;
@@ -273,7 +273,7 @@ export function Ilustracao({ nome, className = "" }: { nome: string; className?:
     <svg viewBox="0 0 320 180" className={`ilustracao ${className}`} role="img" aria-label={rotuloIlustracao(nome)}>
       <defs>
         <pattern id={`p${id}`} width="10" height="10" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="1.5" r="1" fill="#1e1e1e" />
+          <circle cx="1.5" cy="1.5" r="1" fill="#16306c" />
         </pattern>
         <radialGradient id={`g${id}`} cx="60%" cy="48%" r="58%">
           <stop offset="0" stopColor={V} stopOpacity=".2" />

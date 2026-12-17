@@ -35,7 +35,7 @@ export interface Grupos {
   de: Map<string, string>;
 }
 
-export const CORES_GRUPO = ["#00E067", "#FFFFFF", "#5FD3E8", "#FFD166", "#FF8A65", "#B39DDB", "#7DFFB6", "#9E9E9E"];
+export const CORES_GRUPO = ["#17A865", "#3B82F6", "#FFB648", "#FF7A59", "#8B5CF6", "#EC4899", "#2BB3B1", "#9E9E9E"];
 
 export function montarGrupos(doc: Doc | undefined): Grupos {
   const ativo = valor<boolean>(doc, "ativo") === true;
@@ -194,7 +194,7 @@ export function montarMembro(pid: string, perfil: Doc | undefined, z: number, gr
   return {
     pid,
     nome: typeof p?.nome === "string" && p.nome.trim() ? p.nome.slice(0, 24) : "Sem nome",
-    cor: typeof p?.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(p.cor) ? p.cor : "#00E067",
+    cor: typeof p?.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(p.cor) ? p.cor : "#0B1F4A",
     foto: fotoValida(valor(perfil, "foto")),
     criadoEm: typeof p?.criadoEm === "number" ? p.criadoEm : 0,
     visto: valor<number>(perfil, "visto"),

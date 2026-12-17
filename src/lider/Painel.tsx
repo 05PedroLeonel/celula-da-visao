@@ -1,5 +1,5 @@
 // Painel do líder: conduzir, inscrições, temas, grupos, placar e ajustes.
-import { ClipboardList, HelpCircle, Layers, LogOut, Radio, Settings, Trophy, Users } from "lucide-react";
+import { ClipboardList, Crown, HelpCircle, Layers, Radio, Settings, Trophy, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import * as A from "../lib/armazenamento";
 import * as Acoes from "../lib/acoes";
@@ -8,7 +8,8 @@ import { Duvidas } from "../telas/Duvidas";
 import { Confirmar, useAvisar } from "../ui/comum";
 import { useGabs, useMembros, useMotor, useSala, useTemas, useVersao, useVersaoDocs, useVivos, useZerado } from "../ui/contexto";
 import { tocar, vibrar } from "../ui/efeitos";
-import { Marca, StatusConexao } from "../ui/marca";
+import { BarraAbas, Topo, TituloTela } from "../ui/casca";
+import { StatusConexao } from "../ui/marca";
 import { Ajustes } from "./Ajustes";
 import { Conduzir } from "./Conduzir";
 import { GruposLider } from "./Grupos";
@@ -19,14 +20,14 @@ import { Temas } from "./Temas";
 
 export type Aba = "conduzir" | "inscricoes" | "temas" | "grupos" | "placar" | "ajustes";
 
-const ABAS: Array<{ id: Aba; rotulo: string; icone: ReactNode }> = [
-  { id: "conduzir", rotulo: "Conduzir", icone: <Radio size={18} /> },
-  { id: "inscricoes", rotulo: "Inscrições", icone: <ClipboardList size={18} /> },
-  { id: "temas", rotulo: "Temas", icone: <Layers size={18} /> },
-  { id: "grupos", rotulo: "Grupos", icone: <Users size={18} /> },
-  { id: "placar", rotulo: "Placar", icone: <Trophy size={18} /> },
-  { id: "ajustes", rotulo: "Ajustes", icone: <Settings size={18} /> },
-];
+const ABAS = [
+  { id: "conduzir", nome: "Conduzir", icone: Radio },
+  { id: "inscricoes", nome: "Inscrições", icone: ClipboardList },
+  { id: "temas", nome: "Temas", icone: Layers },
+  { id: "grupos", nome: "Grupos", icone: Users },
+  { id: "placar", nome: "Placar", icone: Trophy },
+  { id: "ajustes", nome: "Ajustes", icone: Settings },
+] as const satisfies ReadonlyArray<{ id: Aba; nome: string; icone: unknown }>;
 
 /** Recalcula os pontos de todos neste aparelho e publica o placar (só o que mudou). */
 function usePublicarPlacar() {
@@ -112,34 +113,34 @@ export function Painel() {
   else if (aba === "placar") corpo = <PlacarLider abrirMembro={setMembro} />;
   else corpo = <Ajustes pedirSaida={() => setSair(true)} abrirDuvidas={() => setDuvidas(true)} />;
 
+  const titulo = ABAS.find((a) => a.id === aba)?.nome ?? "Painel";
   return (
-    <div className="painel">
-      <header className="painel-topo">
-        <Marca pequena />
-        <div className="painel-marca">
-          <strong>Painel do líder</strong>
-          <span>
-            {nomeCelula}
-            {detalhe ? ` · ${detalhe}` : ""} · {membros.length} {membros.length === 1 ? "membro" : "membros"} · {online} online
+    <div className="casca painel">
+      <Topo nome={nomeCelula} aoNome={() => trocarAba("conduzir")}>
+        <StatusConexao compacto />
+        <button type="button" className="topo-ajuda" onClick={() => setDuvidas(true)} aria-label="Dúvidas" title="Dúvidas">
+          <HelpCircle size={20} aria-hidden />
+        </button>
+        <span className="topo-selo">Líder</span>
+        <button type="button" className="topo-perfil" onClick={() => trocarAba("ajustes")} aria-label="Ajustes do líder" title="Ajustes">
+          <span className="avatar-icone">
+            <Crown size={17} aria-hidden />
           </span>
-        </div>
-        <StatusConexao />
-        <button className="botao-icone" onClick={() => setDuvidas(true)} aria-label="Dúvidas">
-          <HelpCircle size={20} />
         </button>
-        <button className="botao fantasma pequeno" onClick={() => setSair(true)} aria-label="Sair do modo líder">
-          <LogOut size={16} /> <span className="some-celular">Sair</span>
-        </button>
-      </header>
-      <nav className="abas" role="tablist" aria-label="Abas do painel">
-        {ABAS.map((a) => (
-          <button key={a.id} role="tab" aria-selected={aba === a.id} className={aba === a.id ? "ativa" : ""} onClick={() => trocarAba(a.id)}>
-            {a.icone}
-            <span>{a.rotulo}</span>
-          </button>
-        ))}
-      </nav>
-      <main className="painel-corpo">{corpo}</main>
+      </Topo>
+      <main className="painel-corpo">
+        <TituloTela
+          titulo={titulo}
+          subtitulo={
+            <>
+              {nomeCelula}
+              {detalhe ? ` · ${detalhe}` : ""} · {membros.length} {membros.length === 1 ? "membro" : "membros"} · {online} online
+            </>
+          }
+        />
+        {corpo}
+      </main>
+      <BarraAbas<Aba> abas={[...ABAS]} ativa={aba} aoTrocar={trocarAba} />
       <MembroFolha pid={membro} aoFechar={() => setMembro(null)} />
       <Duvidas aberto={duvidas} aoFechar={() => setDuvidas(false)} lider />
       <Confirmar

@@ -275,7 +275,7 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
         </p>
         <p className="dica">
           <strong>Para chamar outro líder:</strong> mande o link da sala. Ele abre o link, toca em <strong>Sou líder</strong>{" "}
-          (na tela de entrada ou, se já entrou como membro, no alto da tela ou no perfil) e digita{" "}
+          (no alto da tela de entrada da sala ou, se já entrou como membro, no perfil) e digita{" "}
           {ehPadrao ? "a senha de líder dele." : "a senha pessoal dele, se for líder da célula, ou uma senha de líder desta sala."}
         </p>
         {entrouPelaCelula && (

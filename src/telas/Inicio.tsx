@@ -4,7 +4,22 @@
 // para os líderes da célula (cada um abre o painel com a própria senha pessoal). Senha geral (líder
 // central): sala temporária (3 dias), que só abre com a senha de líder da sala.
 // "Sou líder", no alto, abre o painel da célula padrão (só com a senha pessoal).
-import { ArrowRight, Check, Hourglass, KeyRound, LoaderCircle, Lock, LockKeyhole, Plus, ShieldCheck, User, Users, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ClipboardList,
+  Hourglass,
+  KeyRound,
+  Layers,
+  LoaderCircle,
+  Lock,
+  LockKeyhole,
+  Plus,
+  ShieldCheck,
+  User,
+  Users,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as A from "../lib/armazenamento";
 import { abrirToken, criarGenese, normalizarSenha, type LideresDe } from "../lib/celula";
@@ -27,7 +42,7 @@ import {
 import { CamposSala } from "../ui/camposSala";
 import { Confirmar, Modal } from "../ui/comum";
 import { tocar, vibrar } from "../ui/efeitos";
-import { Faixas, Marca } from "../ui/marca";
+import { Marca } from "../ui/marca";
 import { celulaPadrao, conferirNaPadrao, irParaSala, relays } from "../ui/navegacao";
 import { CamposSenhaLider, useSenhaLider } from "../ui/senhaLider";
 import { Titulo } from "./Entrada";
@@ -49,7 +64,6 @@ export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
 
   return (
     <div className="entrada">
-      <Faixas />
       <header className="entrada-topo">
         <Marca />
         {padrao && (
@@ -59,9 +73,42 @@ export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
         )}
       </header>
       <main className="entrada-conteudo">
-        <Titulo />
+        {tela === "menu" && <Titulo />}
+        {tela === "menu" && lista.length > 0 && (
+          <section className="salas-salvas surgir" aria-label="Suas salas neste celular">
+            <h2 className="mini-titulo">Suas salas neste celular</h2>
+            <ul>
+              {lista.map((s) => (
+                <li key={s.id}>
+                  <button
+                    className="sala-salva destaque"
+                    onClick={() => {
+                      tocar("toque");
+                      irParaSala(s.token, true);
+                    }}
+                  >
+                    <span className="sala-salva-icone">
+                      <Users size={20} />
+                    </span>
+                    <span className="sala-salva-textos">
+                      <strong>{s.nome}</strong>
+                      <small>{s.detalhe || "Toque para abrir"}</small>
+                    </span>
+                    <ArrowRight size={18} />
+                  </button>
+                  <button className="botao-icone mini" aria-label={`Esquecer a sala ${s.nome}`} onClick={() => setEsquecer(s)}>
+                    <X size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {tela === "menu" ? (
-          <Opcoes irEntrar={() => setTela("entrar")} irCriar={() => setTela("criar")} />
+          <>
+            <Opcoes irEntrar={() => setTela("entrar")} irCriar={() => setTela("criar")} />
+            <Recursos />
+          </>
         ) : tela === "entrar" ? (
           <EntrarNaSala
             ident={ident}
@@ -79,38 +126,11 @@ export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
         ) : (
           <CriarSala ident={ident} setIdent={setIdent} aoCriar={aoCriar} voltar={() => setTela("menu")} />
         )}
-        {tela === "menu" && lista.length > 0 && (
-          <section className="salas-salvas surgir" aria-label="Salas salvas neste celular">
-            <h2 className="mini-titulo">Salas salvas neste celular</h2>
-            <ul>
-              {lista.map((s) => (
-                <li key={s.id}>
-                  <button
-                    className="sala-salva"
-                    onClick={() => {
-                      tocar("toque");
-                      irParaSala(s.token, true);
-                    }}
-                  >
-                    <span className="sala-salva-icone">
-                      <Users size={20} />
-                    </span>
-                    <span className="sala-salva-textos">
-                      <strong>{s.nome}</strong>
-                      {s.detalhe && <small>{s.detalhe}</small>}
-                    </span>
-                    <ArrowRight size={18} />
-                  </button>
-                  <button className="botao-icone mini" aria-label={`Esquecer a sala ${s.nome}`} onClick={() => setEsquecer(s)}>
-                    <X size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </main>
       <footer className="entrada-rodape">
+        <span>
+          <ShieldCheck size={14} aria-hidden /> Sem custo e sem servidor: os dados viajam criptografados entre os celulares da célula.
+        </span>
         <button className="link" onClick={() => setSobre(true)}>
           Sobre e privacidade
         </button>
@@ -136,6 +156,28 @@ export function Inicio({ aoCriar }: { aoCriar: (m: Motor) => void }) {
       <LiderInicio aberto={lider} aoFechar={() => setLider(false)} />
       <Sobre aberto={sobre} aoFechar={() => setSobre(false)} />
     </div>
+  );
+}
+
+function Recursos() {
+  const itens = [
+    { icone: Layers, titulo: "Temas como num workshop", texto: "Capa, palestrante, horário, vagas, versículos, textos e perguntas." },
+    { icone: ClipboardList, titulo: "Inscrição liberada pelo líder", texto: "Cada um escolhe os temas no celular e o líder aprova a turma." },
+    { icone: Users, titulo: "Grupos e placar", texto: "Perguntas valendo pontos, grupos opcionais e pódio no fim." },
+    { icone: Lock, titulo: "Sala fechada da célula", texto: "Cada célula tem a sua sala, com senha. Uma não vê a outra." },
+  ];
+  return (
+    <section className="recursos" aria-label="O que tem no site">
+      {itens.map(({ icone: I, titulo, texto }) => (
+        <div key={titulo} className="recurso">
+          <I size={20} aria-hidden />
+          <div>
+            <strong>{titulo}</strong>
+            <p>{texto}</p>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 
