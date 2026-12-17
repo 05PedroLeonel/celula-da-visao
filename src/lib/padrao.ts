@@ -1,9 +1,12 @@
-// Célula padrão: é a opção "Entrar como membro" da página inicial.
-// As senhas de líder pessoais dela também valem no "Sou líder" da página inicial e liberam o
-// "Criar sala" (salas permanentes). A senha geral dela cria só salas temporárias (3 dias).
-// ATENÇÃO: este token é a chave da célula. Quem abrir o site vê o botão e entra nela.
-// Sem esta constante (null), somem "Entrar como membro", "Sou líder" e "Criar sala" da página inicial.
+// Sala de teste (homologação): é a opção "Testar como membro" da página inicial. Qualquer pessoa pode
+// entrar nela para experimentar o site. Nenhuma célula de verdade fica aqui: cada célula tem a sua sala,
+// que só se acessa pelo QR Code dela ou pelo "Entrar em sala" (nome e senha).
+// As senhas de líder da sala de teste valem no "Sou líder" da página inicial e são as que liberam o
+// "Criar sala" (só líderes com senha criam salas).
+// A senha geral dela (se houver) cria só salas temporárias (3 dias).
+// O token abaixo é a chave da sala de teste: quem abrir o site entra nela, e é para ser assim.
+// Sem esta constante (null), somem "Testar como membro", "Sou líder" e "Criar sala" da página inicial.
 export const CELULA_PADRAO: { nome: string; token: string } | null = {
-  nome: "Célula de jovens",
-  token: "iMTCcfv_w84eBteJqaiO3AgdY-4D40otN6bf1oTlACo.kvgl4akTjeYvPugLX6XkWQ",
+  nome: "Sala de teste",
+  token: "zEuEPKp3eRdZKj7_aKeKG6Df3QntL6bZ-GDFPVCAisY.vx18ixegLbSGMoXFQiSdRw",
 };

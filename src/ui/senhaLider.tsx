@@ -32,7 +32,7 @@ export function useSenhaLider({
   conferir,
   aoAcertar,
   semConfig = "A célula ainda está carregando. Confira a internet e tente de novo em alguns segundos.",
-  geral = "Essa é a senha geral de líder: ela só cria salas temporárias (em Criar sala, na página inicial). Para abrir este painel, use a sua senha pessoal.",
+  geral = "Essa é a senha geral de líder: ela só cria salas temporárias (em Criar sala, na página inicial). Para abrir este painel, use uma senha de líder dele.",
   pessoal = "Essa é a sua senha pessoal de líder, mas aqui ela não serve. Use a senha de líder desta sala.",
 }: {
   conferir: (senha: string) => Promise<ResultadoSenha>;

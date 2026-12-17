@@ -79,7 +79,7 @@ const MEMBRO: Item[] = [
   },
   {
     p: "Sou líder e entrei como membro. Como abro o painel?",
-    r: "Abra o seu perfil (aba Perfil ou o seu personagem no canto de cima), toque em “Sou líder: abrir o painel” e digite a sua senha pessoal de líder da célula ou a senha de líder desta sala. O painel abre na hora e o seu personagem de membro continua guardado neste celular. Vários líderes podem usar o painel ao mesmo tempo.",
+    r: "Abra o seu perfil (aba Perfil ou o seu personagem no canto de cima), toque em “Sou líder: abrir o painel” e digite a senha de líder desta sala. O painel abre na hora e o seu personagem de membro continua guardado neste celular. Vários líderes podem usar o painel ao mesmo tempo.",
   },
 ];
 
@@ -139,25 +139,25 @@ const LIDER: Item[] = [
   },
   {
     p: "Mais de um líder pode usar o painel?",
-    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Para chamar outro líder, mande o link da sala: ele abre o link, toca em “Sou líder” (no alto da tela de entrada da sala ou, se já entrou como membro, no perfil) e digita a senha pessoal dele, se for líder da célula, ou a senha de líder da sala. Salas criadas antes podem ser liberadas para os líderes da célula em Ajustes, em “Líderes da célula”.",
+    r: "Pode. Vários líderes entram no painel ao mesmo tempo, cada um no seu celular, e cada um pode conduzir um tema diferente. Para chamar outro líder, mande o link da sala: ele abre o link, toca em “Sou líder” (no alto da tela de entrada da sala ou, se já entrou como membro, no perfil) e digita a senha de líder da sala.",
   },
   {
     p: "Quais são as senhas?",
     r: (
       <ul>
         <li>
-          <strong>Senha pessoal de líder:</strong> abre o painel da Célula de jovens, libera criar salas e também abre o
-          painel das salas criadas com senha pessoal (pelo Sou líder, dentro da sala). Cada líder da célula usa a sua.
+          <strong>Senha de líder da sala:</strong> criada junto com cada sala. É a que abre o painel dela: passe só para
+          os outros líderes dessa sala. A senha de uma sala não abre a de outra.
         </li>
         <li>
-          <strong>Senha de líder da sala:</strong> criada junto com cada sala, separada da senha pessoal. Serve para líderes
-          que não têm senha pessoal. Nas salas temporárias, é a única que abre o painel.
+          <strong>Senha da sala:</strong> a dos membros, para entrar na sala pelo nome e senha (ou use o QR Code da sala).
         </li>
         <li>
-          <strong>Senha da sala:</strong> a dos membros, para entrar na sala pelo nome e senha.
+          <strong>Senha para criar sala:</strong> só líderes com essa senha criam salas, na página inicial. Ela é a senha de
+          líder da sala de teste.
         </li>
         <li>
-          <strong>Senha geral (líder central):</strong> só cria salas temporárias, que somem em 3 dias. Não abre painel nenhum.
+          <strong>Senha geral:</strong> só cria salas temporárias, que somem em 3 dias. Não abre painel nenhum.
         </li>
       </ul>
     ),

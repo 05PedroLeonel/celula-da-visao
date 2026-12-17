@@ -10,8 +10,9 @@ Site: https://05pedroleonel.github.io/celula-da-visao/
 
 A navegação é a mesma da **Gestão da Célula**. O visual continua no estilo da Central, em cinza-escuro com verde suave.
 
-- **Página inicial**: explica o encontro e traz **Entrar como membro**, **Entrar em sala**, **Criar sala** e, no
-  alto, **Sou líder**. As salas já usadas no celular aparecem primeiro.
+- **Página inicial**: geral, para qualquer célula. Explica o encontro e traz **Testar como membro** (a sala de teste),
+  **Entrar em sala**, **Criar sala** e, no alto, **Sou líder** (painel da sala de teste). Não há atalho para sala
+  nenhuma: cada sala só se acessa pelo QR Code dela ou pelo Entrar em sala.
 - **Topo**: a seta **‹** volta para a página inicial do site; o **nome da sala** volta para o início
   da sala; no canto ficam a conexão, os pontos e o **perfil** (no painel, **?** abre as Dúvidas, o selo "Líder" e
   a coroa para Ajustes).
@@ -58,17 +59,18 @@ A navegação é a mesma da **Gestão da Célula**. O visual continua no estilo 
 ## Salas, senhas e salas temporárias
 
 - Cada célula tem a sua **sala fechada** (nome da célula, setor e unidade + senha). Salas não se misturam.
-- A página inicial tem **Entrar como membro** (a célula padrão, em `src/lib/padrao.ts`), **Entrar em sala**,
-  **Criar sala** e **Sou líder**.
-- **Senhas pessoais** (cofres com as chaves dos líderes): abrem o painel da célula padrão e liberam criar salas
-  permanentes.
+- A página inicial tem **Testar como membro** (a **sala de teste**, em `src/lib/padrao.ts`, aberta para quem quiser
+  experimentar), **Entrar em sala**, **Criar sala** e **Sou líder**. O nome de cada célula aparece só dentro da sala dela.
+- **Senhas de líder da sala de teste** (cofres com as chaves dela): abrem o painel da sala de teste e liberam criar
+  salas permanentes. Passe só para líderes de confiança.
 - **Senha geral** (líder central): o cofre dela não tem chave nenhuma. Ela **não abre o painel**; só libera criar
   **salas temporárias**, que duram **3 dias**. Depois de vencer, a sala não é mais encontrada e some dos celulares e
   dos relays.
-- Toda sala criada tem a sua **senha de líder da sala**, separada da senha pessoal (ou geral) de quem criou: é ela
-  que abre o painel da sala e que se passa para os outros líderes. Vários líderes usam o painel ao mesmo tempo, e em
+- Toda sala criada tem a sua **senha de líder da sala**, separada da senha que liberou a criação: só ela abre o
+  painel da sala (a senha de uma sala não abre a de outra) e é ela que se passa para os outros líderes. Vários líderes usam o painel ao mesmo tempo, e em
   Ajustes dá para cadastrar uma senha para cada um. A **senha da sala** (dos membros) é outra, também separada.
-- As salas ficam salvas só nos celulares de quem criou ou participou (e só se a pessoa marcar "Lembrar neste celular").
+- Não existe lista de salas salvas: para voltar a uma sala, é pelo QR Code dela ou pelo Entrar em sala. "Lembrar
+  neste celular" guarda só o personagem.
 - Sem servidor, as travas ficam no site: barram o uso normal, não alguém que monte as mensagens à mão.
 
 ## Sem servidor (no estilo do Dizisso)
@@ -98,7 +100,7 @@ npm run build
 - Teste ponta a ponta pelos relays: `node tests/rede.integracao.ts` (com brokers locais:
   `RELAYS=ws://127.0.0.1:18831/mqtt,ws://127.0.0.1:18832/mqtt node tests/rede.integracao.ts`).
 - Em localhost dá para usar relays locais (`?relay=ws://127.0.0.1:18831/mqtt`), simular vários aparelhos
-  (`?perfil=2`) e testar com outra célula padrão (`?padrao=<token>`).
+  (`?perfil=2`) e testar com outra sala de teste (`?padrao=<token>`).
 - Criar uma célula: `node scripts/criar-celula.ts "Nome"`, com as senhas na entrada padrão (uma por linha; as que
   começam com `geral:` são senhas gerais). Grava a gênese em `public/celulas/<id>.json` e mostra o token.
 - Publicação: a cada push na `main`, o GitHub Actions roda os testes, compila e publica no GitHub Pages.

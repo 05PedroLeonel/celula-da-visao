@@ -1,7 +1,6 @@
 // Ajustes: link e QR da sala, sala fechada, nome, senhas de líder, senha geral, nova Célula da Visão, remover membro e backup.
 import qrcode from "qrcode-generator";
 import {
-  Check,
   Copy,
   DatabaseBackup,
   DoorOpen,
@@ -38,8 +37,7 @@ import { CamposSala } from "../ui/camposSala";
 import { Confirmar, dataHora, Personagem, useAvisar } from "../ui/comum";
 import { useMembros, useMotor, useNomeCelula, useSala, useVersaoDocs } from "../ui/contexto";
 import { tocar } from "../ui/efeitos";
-import { celulaPadrao, conferirNaPadrao, irParaInicio, relays } from "../ui/navegacao";
-import { CamposSenhaLider, useSenhaLider } from "../ui/senhaLider";
+import { celulaPadrao, irParaInicio, relays } from "../ui/navegacao";
 
 export function linkDaCelula(token: string): string {
   const u = new URL(window.location.href);
@@ -114,67 +112,6 @@ function FormSenha({
         {salvando ? "Salvando…" : botao}
       </button>
     </form>
-  );
-}
-
-/**
- * Sala criada: liberar o painel para os líderes da célula padrão (cada um entra com a própria senha
- * pessoal, pelo Sou líder). Salas criadas com a senha pessoal já saem liberadas; esta seção serve para
- * as salas antigas e as temporárias. Quem libera digita a própria senha pessoal (conferida neste aparelho).
- */
-function SecaoLideresDaCelula() {
-  const m = useMotor();
-  useVersaoDocs();
-  const avisar = useAvisar();
-  const liberada = m.liberadaParaCelula();
-  const nomePadrao = celulaPadrao()?.nome ?? "célula";
-  const s = useSenhaLider({
-    conferir: async (senha) => {
-      const { celula, r } = await conferirNaPadrao(senha);
-      if (r.status !== "ok") return r.status;
-      if (!celula) return "sem-config";
-      await m.liberarParaCelula({ celula, segredos: r.segredos });
-      return "ok";
-    },
-    aoAcertar: () =>
-      avisar({ texto: "Pronto: os líderes da célula já abrem este painel com a senha pessoal.", tipo: "ok", duracao: 6000 }),
-    semConfig: "Não consegui conferir a senha agora. Confira a internet e tente de novo.",
-    geral: "Essa é a senha geral: ela não serve para liberar. Use a sua senha pessoal de líder da célula.",
-  });
-  return (
-    <section className="cartao">
-      <h3 className="secao-titulo">
-        <Users size={18} /> Líderes da célula
-      </h3>
-      {liberada ? (
-        <p className="ok-linha">
-          <Check size={16} />
-          <span>
-            Liberada: os líderes da {nomePadrao} abrem este painel com a própria senha pessoal, pelo{" "}
-            <strong>Sou líder</strong>.
-          </span>
-        </p>
-      ) : (
-        <>
-          <p className="dica">
-            Esta sala ainda não está liberada para os líderes da {nomePadrao}. Digite a sua senha pessoal de líder para
-            liberar: depois disso, cada líder da célula abre este painel com a própria senha pessoal, pelo{" "}
-            <strong>Sou líder</strong>.
-          </p>
-          <CamposSenhaLider
-            s={s}
-            foco={false}
-            rotulo="Sua senha pessoal de líder"
-            textoConferindo="Liberando…"
-            botao={
-              <>
-                <Users size={18} /> Liberar para os líderes da célula
-              </>
-            }
-          />
-        </>
-      )}
-    </section>
   );
 }
 
@@ -276,12 +213,18 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
         <p className="dica">
           <strong>Para chamar outro líder:</strong> mande o link da sala. Ele abre o link, toca em <strong>Sou líder</strong>{" "}
           (no alto da tela de entrada da sala ou, se já entrou como membro, no perfil) e digita{" "}
-          {ehPadrao ? "a senha de líder dele." : "a senha pessoal dele, se for líder da célula, ou uma senha de líder desta sala."}
+          uma senha de líder desta sala.
         </p>
         {entrouPelaCelula && (
           <p className="dica">
-            Você entrou neste painel com a sua senha pessoal. Para trocá-la, use os Ajustes do painel da{" "}
-            {celulaPadrao()?.nome ?? "célula"}.
+            Você entrou neste painel com uma senha de outra sala. Para ter uma senha só desta sala, use “Adicionar outra
+            senha”.
+          </p>
+        )}
+        {ehPadrao && (
+          <p className="dica">
+            Esta é a <strong>sala de teste</strong>: as senhas de líder dela também liberam o <strong>Criar sala</strong>
+            na página inicial (salas permanentes). Passe só para líderes de confiança.
           </p>
         )}
         <div className="grade-senhas">
@@ -311,8 +254,6 @@ export function Ajustes({ pedirSaida, abrirDuvidas }: { pedirSaida: () => void; 
           />
         </div>
       </section>
-
-      {!ehPadrao && celulaPadrao() && <SecaoLideresDaCelula />}
 
       {ehPadrao && (
         <section className="cartao">
