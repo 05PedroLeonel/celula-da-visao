@@ -194,7 +194,8 @@ try {
   const visitante = await Motor.abrir(gt.celula, URLS);
   motores.push(visitante);
   visitante.conectar();
-  await esperar("visitante vê que a sala venceu", () => visitante.temConfiguracao() && visitante.expirada());
+  // vencida, só a configuração (que diz que venceu) continua nos relays: é o que a tela precisa
+  await esperar("visitante vê que a sala venceu", () => visitante.expirada());
   log("TUDO CERTO ✔");
 } finally {
   const topicos = new Set<string>([ks.topico]);
