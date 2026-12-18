@@ -238,16 +238,16 @@ export function aprovar(m: Motor, temaId: string, pids: string[]): void {
   const s = sessaoParaAprovar(m, temaId);
   const v: Record<string, unknown> = {};
   for (const pid of pids) v[`ap:${temaId}:${pid}`] = { s };
-  m.escrever(m.t.aprov, v);
+  m.escrever(m.t.aprovt(temaId), v);
 }
 
 export function recusar(m: Motor, temaId: string, pid: string): void {
-  m.escrever(m.t.aprov, { [`ap:${temaId}:${pid}`]: { nao: true } });
+  m.escrever(m.t.aprovt(temaId), { [`ap:${temaId}:${pid}`]: { nao: true } });
 }
 
 /** Volta a pessoa para "aguardando" (desfaz aprovação ou recusa). */
 export function desfazerAprovacao(m: Motor, temaId: string, pid: string): void {
-  m.escrever(m.t.aprov, { [`ap:${temaId}:${pid}`]: null });
+  m.escrever(m.t.aprovt(temaId), { [`ap:${temaId}:${pid}`]: null });
 }
 
 export function estaAprovado(m: Motor, temaId: string, pid: string): boolean {

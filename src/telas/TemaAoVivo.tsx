@@ -103,7 +103,7 @@ export function TemaAoVivo({
                   cor={x.cor}
                   foto={x.foto}
                   tamanho={44}
-                  online={m.estaOnline(x.pid)}
+                  online={m.vePresenca() ? m.estaOnline(x.pid) : undefined}
                   voce={x.pid === eu.pid}
                   rotulo={primeiroNome(x.nome)}
                 />

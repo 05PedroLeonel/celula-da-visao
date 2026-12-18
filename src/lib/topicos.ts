@@ -4,7 +4,8 @@
 export type Tipo =
   | "cfg" // configuração: chaves dos líderes, cofres das senhas, sala, zeramento, validade (salas temporárias)
   | "cont" // programação: ordem dos temas, regras de inscrição, placar visível
-  | "aprov" // aprovações das inscrições (por tema e sessão) e membros removidos
+  | "aprov" // membros removidos (e aprovações antigas, de antes de existir o "aprovt")
+  | "aprovt" // aprovações das inscrições de um tema (um documento por tema: cabe muita gente)
   | "grupos" // grupos (opcionais) e em que grupo cada membro está
   | "placar" // pontos calculados pelos líderes (público na célula)
   | "tema" // um tema: capa, palestrante, horário, vagas e passos (sem as respostas certas)
@@ -31,6 +32,7 @@ export function topicos(base: string) {
     cfg: `${base}/cfg`,
     cont: `${base}/cont`,
     aprov: `${base}/aprov`,
+    aprovt: (temaId: string) => `${base}/aprovt/${temaId}`,
     grupos: `${base}/grupos`,
     placar: `${base}/placar`,
     pres: `${base}/pres`,
@@ -57,6 +59,7 @@ export function classificar(base: string, topico: string): Classificado | null {
     case "placar":
     case "pres":
       return p.length === 1 ? { tipo: p[0] } : null;
+    case "aprovt":
     case "tema":
     case "vivo":
     case "img":
@@ -75,6 +78,7 @@ export const TIPOS_LIDER: ReadonlySet<Tipo> = new Set([
   "cfg",
   "cont",
   "aprov",
+  "aprovt",
   "grupos",
   "placar",
   "tema",
@@ -90,6 +94,7 @@ export const TIPOS_PUBLICOS: ReadonlySet<Tipo> = new Set([
   "cfg",
   "cont",
   "aprov",
+  "aprovt",
   "grupos",
   "placar",
   "tema",

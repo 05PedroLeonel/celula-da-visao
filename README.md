@@ -107,6 +107,9 @@ npm run build
 
 - Teste ponta a ponta pelos relays: `node tests/rede.integracao.ts` (com brokers locais:
   `RELAYS=ws://127.0.0.1:18831/mqtt,ws://127.0.0.1:18832/mqtt node tests/rede.integracao.ts`).
+- Teste de carga com 200 pessoas (só brokers locais): `RELAYS=... node tests/carga.integracao.ts`. As aprovações
+  ficam num documento por tema (`aprovt/<tema>`), e em sala com mais de 40 pessoas só os líderes recebem quem
+  está online.
 - Em localhost dá para usar relays locais (`?relay=ws://127.0.0.1:18831/mqtt`), simular vários aparelhos
   (`?perfil=2`) e testar com outra sala de teste (`?padrao=<token>`).
 - Criar uma célula: `node scripts/criar-celula.ts "Nome"`, com as senhas na entrada padrão (uma por linha; as que
